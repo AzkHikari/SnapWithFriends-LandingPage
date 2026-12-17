@@ -326,6 +326,8 @@ export default function FrameDollyShowcase({
 
   const activeItem =
     activeIndex !== null ? FRAME_SHOWCASE[activeIndex] : null;
+  const hoveredItem =
+    hoveredIndex !== null ? FRAME_SHOWCASE[hoveredIndex] : null;
   const isZoomed = activeIndex !== null;
 
   function launchFlyToBooking(item: FrameShowcaseItem) {
@@ -526,7 +528,7 @@ export default function FrameDollyShowcase({
         {/* Interactive Camera Dolly Stage (Borderless Floating Darkroom Gallery + Puffle choreography) */}
         <div
           ref={stageRef}
-          className="relative mt-7 h-[700px] w-full overflow-hidden rounded-3xl border border-white/[0.06] bg-[#08080A] shadow-[0_36px_120px_rgba(0,0,0,0.92)] sm:h-[640px] md:h-[min(640px,calc(100svh-115px))] md:min-h-[540px]"
+          className="relative mt-7 h-[660px] w-full overflow-hidden rounded-3xl border border-white/[0.06] bg-[#08080A] shadow-[0_36px_120px_rgba(0,0,0,0.92)] sm:h-[600px] md:h-[min(585px,calc(100svh-115px))] md:min-h-[520px]"
         >
           {/* Ambient Darkroom Architectural Wall + Floor Fade */}
           <div
@@ -552,7 +554,7 @@ export default function FrameDollyShowcase({
           <div
             ref={camRef}
             style={{ transformOrigin: "0 0" }}
-            className="relative flex h-full w-full items-start justify-center px-4 pb-24 pt-8 will-change-transform sm:px-8 sm:pt-10 md:pt-12"
+            className="relative flex h-full w-full items-start justify-center px-4 pb-36 pt-7 will-change-transform sm:px-8 sm:pt-9 md:pt-10"
           >
             {/* Shelf Grid: 2-over-3 on phone (Puffle phone wall), 5-across recessed museum alcoves on md+ desktop */}
             <div className="flex w-full max-w-5xl flex-wrap items-start justify-center gap-x-3 gap-y-4 md:grid md:grid-cols-5 md:gap-4 lg:gap-5">
@@ -711,17 +713,81 @@ export default function FrameDollyShowcase({
             </div>
           </div>
 
-          {/* Grand Puffle-style Bottom Editorial Display Typography (fades out cleanly on zoom) */}
+          {/* Grand Puffle-style Bottom Editorial Display Plaque (fades out cleanly on zoom) */}
           <div
-            className={`pointer-events-none absolute inset-x-0 bottom-7 z-10 px-5 text-center transition-all duration-500 sm:bottom-9 ${
+            className={`pointer-events-none absolute inset-x-0 bottom-8 z-10 flex flex-col items-center px-5 text-center transition-all duration-500 sm:bottom-11 md:bottom-12 ${
               isZoomed
                 ? "translate-y-3 opacity-0"
                 : "translate-y-0 opacity-100"
             }`}
           >
-            <p className="font-serif text-3xl leading-none font-normal tracking-tight text-white sm:text-4xl lg:text-[48px]">
+            {/* Subtle backlit silver ambient glow behind typography */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-28 w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.09)_0%,rgba(212,212,216,0.03)_48%,transparent_72%)] blur-2xl sm:w-[460px]"
+            />
+
+            {/* Minimalist silver hairline divider */}
+            <div
+              aria-hidden="true"
+              className="mb-3.5 h-px w-32 bg-gradient-to-r from-transparent via-white/25 to-transparent sm:mb-4 sm:w-44"
+            />
+
+            <p className="font-serif text-3xl leading-none font-normal tracking-tight text-white sm:text-4xl lg:text-[46px]">
               The <span className="italic text-zinc-200">signature</span> strips
             </p>
+
+            {/* Interactive micro-caption: updates smoothly on frame hover */}
+            <p className="mt-2.5 min-h-[18px] text-[10px] font-medium uppercase tracking-[0.22em] text-zinc-400 transition-colors duration-300 sm:text-[11px]">
+              {hoveredItem ? (
+                <span className="text-zinc-200">
+                  {hoveredItem.number} · {hoveredItem.first} {hoveredItem.second}{" "}
+                  · {hoveredItem.category} · {hoveredItem.poses}
+                </span>
+              ) : (
+                <>5 Layout Pilihan · Custom Tema Acara · Klik Frame untuk Detail</>
+              )}
+            </p>
+
+            {/* Minimalist 5-bar gallery index indicators (clickable to zoom) */}
+            <div
+              className={`mt-3.5 flex items-center justify-center gap-1.5 ${
+                isZoomed ? "pointer-events-none" : "pointer-events-auto"
+              }`}
+              aria-label="Pilih cepat koleksi frame"
+            >
+              {FRAME_SHOWCASE.map((item, idx) => {
+                const isBarHovered = hoveredIndex === idx;
+                const isBarSelected = selectedFrameId === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => openNiche(idx)}
+                    onMouseEnter={() => setHoveredIndex(idx)}
+                    onMouseLeave={() =>
+                      setHoveredIndex((prev) => (prev === idx ? null : prev))
+                    }
+                    onFocus={() => setHoveredIndex(idx)}
+                    onBlur={() =>
+                      setHoveredIndex((prev) => (prev === idx ? null : prev))
+                    }
+                    aria-label={`Buka frame ${item.number}: ${item.first} ${item.second}`}
+                    className="group py-2 px-0.5 focus-visible:outline-none"
+                  >
+                    <span
+                      className={`block h-[2px] rounded-full transition-all duration-300 ${
+                        isBarHovered
+                          ? "w-8 bg-white shadow-[0_0_10px_rgba(255,255,255,0.75)]"
+                          : isBarSelected
+                          ? "w-6 bg-white/75"
+                          : "w-4 bg-white/25 group-hover:w-6 group-hover:bg-white/60"
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Cinematic Gradient Scrim when zoomed (left side on desktop only) */}
