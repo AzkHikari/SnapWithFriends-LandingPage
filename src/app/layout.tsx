@@ -77,11 +77,16 @@ export default function RootLayout({
     <html
       lang="id"
       className={`${newsreader.variable} ${dmSans.variable} dark`}
+      suppressHydrationWarning
     >
-      <body className="min-h-screen bg-[#070709] text-[#F4F4F5] selection:bg-white selection:text-black">
+      <body
+        className="min-h-screen bg-[#070709] text-[#F4F4F5] selection:bg-white selection:text-black"
+        suppressHydrationWarning
+      >
         {/* Global subtle analog film grain layer */}
         <div
           aria-hidden="true"
+          suppressHydrationWarning
           className="darkroom-grain pointer-events-none fixed inset-0 z-[60] opacity-[0.045] mix-blend-overlay"
         />
         {children}

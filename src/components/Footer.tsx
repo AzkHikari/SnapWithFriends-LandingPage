@@ -99,7 +99,7 @@ export default function Footer({ onOpenQrModal }: FooterProps) {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-zinc-500 sm:flex-row">
-          <p>
+          <p suppressHydrationWarning>
             © {new Date().getFullYear()} {SWF_CONTACT.brandName}. All rights
             reserved.
           </p>
