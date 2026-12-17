@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ArrowDownRight, MessageCircle, QrCode } from "lucide-react";
+import { ArrowDownRight, MessageCircle } from "lucide-react";
 import VesperSilkWave from "@/components/VesperSilkWave";
 
 interface HeroSectionProps {
@@ -144,21 +144,6 @@ export default function HeroSection({ onOpenChat }: HeroSectionProps) {
                   className="object-cover"
                 />
               </div>
-            </motion.div>
-
-            {/* Floating Instant QR Badge */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.4 }}
-              className="absolute inset-x-0 -bottom-2 z-30 mx-auto flex w-fit max-w-full items-center gap-2 rounded-full border border-white/15 bg-[#0C0C11]/90 px-3 py-1.5 text-[11px] text-zinc-200 shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:left-6 sm:mx-0 sm:gap-2.5 sm:px-4 sm:py-2 sm:text-xs"
-            >
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[#070709] sm:h-6 sm:w-6">
-                <QrCode className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-              </span>
-              <span className="truncate">
-                Scan QR → Softcopy &amp; GIF langsung masuk HP
-              </span>
             </motion.div>
           </div>
         </div>
