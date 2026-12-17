@@ -39,7 +39,7 @@ export default function Footer({ onOpenQrModal }: FooterProps) {
             <ul className="mt-4 space-y-2.5 text-sm text-zinc-300">
               <li>
                 <a href="#frame" className="transition hover:text-white">
-                  Koleksi Frame 2×6
+                  Koleksi Frame
                 </a>
               </li>
               <li>
@@ -49,7 +49,7 @@ export default function Footer({ onOpenQrModal }: FooterProps) {
               </li>
               <li>
                 <a href="#galeri" className="transition hover:text-white">
-                  Galeri Hasil Asli
+                  Galeri
                 </a>
               </li>
               <li>

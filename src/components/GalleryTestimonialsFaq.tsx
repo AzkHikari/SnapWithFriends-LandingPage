@@ -156,9 +156,6 @@ export default function GalleryTestimonialsFaq() {
                   <Camera className="h-3.5 w-3.5 text-zinc-300" />
                   <span>Hasil Kamera Studio</span>
                 </div>
-                <span className="hidden font-mono text-[11px] text-zinc-500 sm:inline">
-                  Klik foto untuk pratinjau Full-HD
-                </span>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
@@ -189,9 +186,6 @@ export default function GalleryTestimonialsFaq() {
                             <p className="truncate font-serif text-base leading-tight text-white sm:text-xl">
                               {item.title}
                             </p>
-                            <p className="mt-0.5 truncate font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-300 sm:tracking-[0.16em]">
-                              {item.spec}
-                            </p>
                           </div>
                           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/25 bg-black/60 px-2.5 py-1 text-[10px] font-medium text-white backdrop-blur-md transition group-hover:bg-white group-hover:text-[#070709] sm:px-3 sm:py-1.5 sm:text-[11px]">
                             <Maximize2 className="h-3 w-3" />
@@ -212,11 +206,8 @@ export default function GalleryTestimonialsFaq() {
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-400 sm:text-xs sm:tracking-[0.2em]">
                   <Sparkles className="h-3.5 w-3.5 shrink-0 text-zinc-300" />
-                  <span>Hasil Cetak · Double 2×6 Strip (2:3)</span>
+                  <span>Hasil Cetak</span>
                 </div>
-                <span className="hidden shrink-0 font-mono text-[11px] text-zinc-500 sm:inline">
-                  {stripItems.length} Cetakan Asli
-                </span>
               </div>
 
               <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
@@ -300,16 +291,11 @@ export default function GalleryTestimonialsFaq() {
                     &ldquo;{item.quote}&rdquo;
                   </p>
                 </div>
-                <footer className="mt-6 flex items-center justify-between border-t border-white/10 pt-4">
-                  <div>
-                    <p className="text-sm font-semibold text-white">
-                      {item.name}
-                    </p>
-                    <p className="text-xs text-zinc-400">{item.role}</p>
-                  </div>
-                  <span className="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-0.5 text-[10px] uppercase tracking-wider text-zinc-300">
-                    {item.eventType}
-                  </span>
+                <footer className="mt-6 border-t border-white/10 pt-4">
+                  <p className="text-sm font-semibold text-white">
+                    {item.name}
+                  </p>
+                  <p className="text-xs text-zinc-400">{item.role}</p>
                 </footer>
               </motion.blockquote>
             ))}
