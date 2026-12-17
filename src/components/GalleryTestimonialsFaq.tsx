@@ -93,7 +93,7 @@ export default function GalleryTestimonialsFaq() {
       {/* Real Event & Print Gallery — Curated Editorial Two-Tier Layout */}
       <section
         id="galeri"
-        className="relative py-20 sm:py-28"
+        className="relative py-14 sm:py-24"
         aria-labelledby="galeri-heading"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -118,7 +118,7 @@ export default function GalleryTestimonialsFaq() {
             <div
               role="tablist"
               aria-label="Filter galeri foto"
-              className="inline-flex w-fit items-center gap-1 rounded-full border border-white/12 bg-[#0C0C10] p-1"
+              className="grid w-full grid-cols-3 items-center gap-1 rounded-full border border-white/12 bg-[#0C0C10] p-1 sm:inline-flex sm:w-fit"
             >
               {(
                 [
@@ -135,7 +135,7 @@ export default function GalleryTestimonialsFaq() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setFilter(key)}
-                    className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${
+                    className={`whitespace-nowrap rounded-full px-2.5 py-2 text-center text-[11px] font-medium transition sm:px-4 sm:py-1.5 sm:text-xs ${
                       active
                         ? "bg-[#F4F4F5] text-[#070709] shadow-sm"
                         : "text-zinc-400 hover:text-white"
@@ -184,16 +184,16 @@ export default function GalleryTestimonialsFaq() {
                           className="object-cover transition duration-700 group-hover:scale-[1.03]"
                         />
                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent opacity-85 transition group-hover:opacity-95" />
-                        <div className="absolute inset-x-3.5 bottom-3.5 flex items-end justify-between gap-3">
-                          <div>
-                            <p className="font-serif text-lg leading-tight text-white sm:text-xl">
+                        <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2.5 sm:inset-x-3.5 sm:bottom-3.5 sm:gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate font-serif text-base leading-tight text-white sm:text-xl">
                               {item.title}
                             </p>
-                            <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-300">
+                            <p className="mt-0.5 truncate font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-300 sm:tracking-[0.16em]">
                               {item.spec}
                             </p>
                           </div>
-                          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/60 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur-md transition group-hover:bg-white group-hover:text-[#070709]">
+                          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/25 bg-black/60 px-2.5 py-1 text-[10px] font-medium text-white backdrop-blur-md transition group-hover:bg-white group-hover:text-[#070709] sm:px-3 sm:py-1.5 sm:text-[11px]">
                             <Maximize2 className="h-3 w-3" />
                             <span>HD</span>
                           </span>
@@ -209,17 +209,17 @@ export default function GalleryTestimonialsFaq() {
           {/* Tier 2: Native 2:3 Printed Photo Strips Wall (Aligned uniform 4-col editorial grid) */}
           {(filter === "all" || filter === "strip") && (
             <div className={filter === "all" ? "mt-10" : "mt-10"}>
-              <div className="mb-4 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-zinc-400">
-                  <Sparkles className="h-3.5 w-3.5 text-zinc-300" />
-                  <span>Hasil Cetak Fisik · Double 2×6 Photo Strip (2:3)</span>
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-400 sm:text-xs sm:tracking-[0.2em]">
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-zinc-300" />
+                  <span>Hasil Cetak · Double 2×6 Strip (2:3)</span>
                 </div>
-                <span className="hidden font-mono text-[11px] text-zinc-500 sm:inline">
+                <span className="hidden shrink-0 font-mono text-[11px] text-zinc-500 sm:inline">
                   {stripItems.length} Cetakan Asli
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                 {stripItems.map((item, idx) => (
                   <motion.button
                     key={item.id}
@@ -267,7 +267,7 @@ export default function GalleryTestimonialsFaq() {
 
       {/* Testimonials */}
       <section
-        className="relative py-16 sm:py-24"
+        className="relative py-12 sm:py-22"
         aria-labelledby="testimoni-heading"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -320,10 +320,10 @@ export default function GalleryTestimonialsFaq() {
       {/* Technical FAQ Accordion */}
       <section
         id="faq"
-        className="relative py-20 sm:py-28"
+        className="relative py-14 sm:py-24"
         aria-labelledby="faq-heading"
       >
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:gap-10 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-4">
             <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-zinc-400">
               FAQ Teknis &amp; Booking
@@ -421,7 +421,7 @@ export default function GalleryTestimonialsFaq() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                 <span className="hidden font-mono text-xs text-zinc-400 sm:inline">
                   {String((lightboxIndex ?? 0) + 1).padStart(2, "0")} /{" "}
                   {String(visibleItems.length).padStart(2, "0")}
@@ -429,7 +429,7 @@ export default function GalleryTestimonialsFaq() {
                 <button
                   type="button"
                   onClick={() => setZoomed((z) => !z)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.06] px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-white hover:text-[#070709]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-white hover:text-[#070709] sm:px-3.5"
                   aria-label={zoomed ? "Perkecil gambar" : "Perbesar HD"}
                 >
                   {zoomed ? (
@@ -440,7 +440,8 @@ export default function GalleryTestimonialsFaq() {
                   ) : (
                     <>
                       <ZoomIn className="h-3.5 w-3.5" />
-                      <span>Zoom HD</span>
+                      <span className="hidden sm:inline">Zoom HD</span>
+                      <span className="sm:hidden">HD</span>
                     </>
                   )}
                 </button>
@@ -457,7 +458,7 @@ export default function GalleryTestimonialsFaq() {
 
             {/* Center Full-Resolution Image Viewport */}
             <div
-              className={`relative flex flex-1 items-center justify-center p-4 sm:p-8 ${
+              className={`relative flex flex-1 items-center justify-center p-3 sm:p-8 ${
                 zoomed ? "overflow-auto" : "overflow-hidden"
               }`}
               onClick={(e) => e.stopPropagation()}
@@ -467,9 +468,9 @@ export default function GalleryTestimonialsFaq() {
                 type="button"
                 onClick={() => stepLightbox(-1)}
                 aria-label="Foto sebelumnya"
-                className="fixed left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white backdrop-blur-md transition hover:border-white hover:bg-white hover:text-[#070709] sm:left-6"
+                className="fixed left-2.5 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white backdrop-blur-md transition hover:border-white hover:bg-white hover:text-[#070709] sm:left-6 sm:h-11 sm:w-11"
               >
-                <ChevronLeft className="h-5 w-5" />
+                <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>
 
               {/* Original Uncompressed Full-HD Image */}
@@ -481,7 +482,7 @@ export default function GalleryTestimonialsFaq() {
                 className={`rounded-xl shadow-[0_30px_100px_rgba(0,0,0,0.9)] transition-all duration-300 ${
                   zoomed
                     ? "max-h-none max-w-none cursor-zoom-out scale-100 w-[min(1400px,180vw)] sm:w-[1150px]"
-                    : "max-h-[78vh] max-w-[88vw] cursor-zoom-in object-contain"
+                    : "max-h-[75dvh] max-w-[88vw] cursor-zoom-in object-contain"
                 }`}
               />
 
@@ -490,9 +491,9 @@ export default function GalleryTestimonialsFaq() {
                 type="button"
                 onClick={() => stepLightbox(1)}
                 aria-label="Foto berikutnya"
-                className="fixed right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white backdrop-blur-md transition hover:border-white hover:bg-white hover:text-[#070709] sm:right-6"
+                className="fixed right-2.5 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white backdrop-blur-md transition hover:border-white hover:bg-white hover:text-[#070709] sm:right-6 sm:h-11 sm:w-11"
               >
-                <ChevronRight className="h-5 w-5" />
+                <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>
             </div>
 

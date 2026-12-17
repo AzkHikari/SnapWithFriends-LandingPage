@@ -84,7 +84,7 @@ export default function QrDownloadModal({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-md overflow-hidden rounded-2xl border border-white/15 bg-[#0D0D11] p-6 shadow-[0_24px_80px_rgba(0,0,0,0.85)] sm:p-7"
+        className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-white/15 bg-[#0D0D11] p-5 shadow-[0_24px_80px_rgba(0,0,0,0.85)] sm:p-7"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Subtle top backlit halo */}
@@ -144,7 +144,7 @@ export default function QrDownloadModal({
               }}
               placeholder="Contoh: SWF-13276"
               autoComplete="off"
-              className="mt-2 w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 font-mono text-sm tracking-wider text-white placeholder:font-sans placeholder:tracking-normal placeholder:text-zinc-500 focus:border-white/45 focus:outline-none focus:ring-2 focus:ring-white/15"
+              className="mt-2 w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 font-mono text-base tracking-wider text-white placeholder:font-sans placeholder:tracking-normal placeholder:text-zinc-500 focus:border-white/45 focus:outline-none focus:ring-2 focus:ring-white/15 sm:text-sm"
             />
             <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
               <p className="truncate font-mono text-[11px] text-zinc-500">

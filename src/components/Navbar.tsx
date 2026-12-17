@@ -33,6 +33,15 @@ export default function Navbar({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileOpen]);
+
   return (
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
@@ -48,7 +57,7 @@ export default function Navbar({
           className="group relative flex items-center gap-3 focus-visible:outline-none"
           aria-label={`${SWF_CONTACT.brandName} Beranda`}
         >
-          <div className="relative h-8 w-[108px] sm:h-10 sm:w-[136px]">
+          <div className="relative h-7 w-[96px] sm:h-10 sm:w-[136px]">
             <Image
               src="/images/logo/logo-swf-with-text-no-bg.png"
               alt="Snap With Friends Logo"
@@ -170,43 +179,50 @@ export default function Navbar({
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer + tap-outside backdrop */}
       {mobileOpen && (
-        <div className="mx-4 mt-3 overflow-hidden rounded-2xl border border-white/15 bg-[#0C0C10]/95 p-4 shadow-2xl backdrop-blur-2xl lg:hidden">
-          <nav className="flex flex-col gap-1" aria-label="Navigasi Mobile">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-zinc-200 transition hover:bg-white/[0.06] hover:text-white"
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setMobileOpen(false)}
+            className="fixed inset-0 top-[56px] -z-10 bg-black/55 backdrop-blur-xs lg:hidden"
+          />
+          <div className="mx-4 mt-3 overflow-hidden rounded-2xl border border-white/15 bg-[#0C0C10]/95 p-4 shadow-2xl backdrop-blur-2xl lg:hidden">
+            <nav className="flex flex-col gap-1" aria-label="Navigasi Mobile">
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-zinc-200 transition hover:bg-white/[0.06] hover:text-white"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+            <div className="mt-3 grid grid-cols-1 gap-2 border-t border-white/10 pt-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenQrModal();
+                }}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-zinc-100"
               >
-                {link.label}
+                <QrCode className="h-4 w-4" />
+                Unduh Foto Event
+              </button>
+              <a
+                href="#kalkulator"
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#F4F4F5] px-4 py-2.5 text-sm font-semibold text-[#070709]"
+              >
+                Booking Sekarang
+                <ArrowUpRight className="h-4 w-4" />
               </a>
-            ))}
-          </nav>
-          <div className="mt-3 grid grid-cols-1 gap-2 border-t border-white/10 pt-3 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenQrModal();
-              }}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-zinc-100"
-            >
-              <QrCode className="h-4 w-4" />
-              Unduh Foto Event
-            </button>
-            <a
-              href="#kalkulator"
-              onClick={() => setMobileOpen(false)}
-              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#F4F4F5] px-4 py-2.5 text-sm font-semibold text-[#070709]"
-            >
-              Booking Sekarang
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
+            </div>
           </div>
-        </div>
+        </>
       )}
     </header>
   );

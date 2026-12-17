@@ -13,7 +13,7 @@ export default function HeroSection({ onOpenChat }: HeroSectionProps) {
   return (
     <section
       id="top"
-      className="relative flex items-center overflow-hidden pt-24 pb-14 sm:pt-28 sm:pb-16 lg:min-h-[min(100svh,740px)] lg:pt-24 lg:pb-14"
+      className="relative flex items-center overflow-hidden pt-20 pb-12 sm:pt-28 sm:pb-16 lg:min-h-[min(100svh,740px)] lg:pt-24 lg:pb-14"
     >
       {/* Vesper-inspired flowing monochrome stippled silk wave + backlit darkroom aura */}
       <div
@@ -27,7 +27,7 @@ export default function HeroSection({ onOpenChat }: HeroSectionProps) {
         <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#070709] via-[#070709]/70 to-transparent" />
       </div>
 
-      <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8">
+      <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-4 sm:gap-10 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8">
         {/* Left Copy Column */}
         <div className="lg:col-span-6">
           {/* Max 2-line Headline per PRD 2.2 */}
@@ -35,7 +35,7 @@ export default function HeroSection({ onOpenChat }: HeroSectionProps) {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, delay: 0.08 }}
-            className="font-serif text-4xl leading-[1.08] font-normal tracking-tight text-white sm:text-5xl lg:text-[50px] xl:text-[56px]"
+            className="font-serif text-[34px] leading-[1.08] font-normal tracking-tight text-white sm:text-5xl lg:text-[50px] xl:text-[56px]"
           >
             Cetak cepat studio,{" "}
             <span className="italic text-zinc-300">softcopy instan</span> lewat
@@ -80,8 +80,8 @@ export default function HeroSection({ onOpenChat }: HeroSectionProps) {
         </div>
 
         {/* Right Visual Column: Authentic SWF Photo Strip Collage (Wajib Foto Asli per PRD 2.2) */}
-        <div className="relative lg:col-span-6">
-          <div className="relative mx-auto flex min-h-[360px] max-w-[440px] items-center justify-center sm:min-h-[420px] lg:max-w-[450px] xl:max-w-[485px]">
+        <div className="relative px-2 sm:px-0 lg:col-span-6">
+          <div className="relative mx-auto flex min-h-[320px] max-w-[360px] items-center justify-center sm:min-h-[420px] sm:max-w-[440px] lg:max-w-[450px] xl:max-w-[485px]">
             {/* Intense backlit silver halo behind real strips (matching bird photo rim-light) */}
             <div
               aria-hidden="true"
@@ -151,12 +151,14 @@ export default function HeroSection({ onOpenChat }: HeroSectionProps) {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.4 }}
-              className="absolute -bottom-2 left-2 z-30 flex items-center gap-2.5 rounded-full border border-white/15 bg-[#0C0C11]/90 px-4 py-2 text-xs text-zinc-200 shadow-2xl backdrop-blur-xl sm:left-6"
+              className="absolute inset-x-0 -bottom-2 z-30 mx-auto flex w-fit max-w-full items-center gap-2 rounded-full border border-white/15 bg-[#0C0C11]/90 px-3 py-1.5 text-[11px] text-zinc-200 shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:left-6 sm:mx-0 sm:gap-2.5 sm:px-4 sm:py-2 sm:text-xs"
             >
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#070709]">
-                <QrCode className="h-3.5 w-3.5" />
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[#070709] sm:h-6 sm:w-6">
+                <QrCode className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               </span>
-              <span>Scan QR → Softcopy &amp; GIF langsung masuk HP</span>
+              <span className="truncate">
+                Scan QR → Softcopy &amp; GIF langsung masuk HP
+              </span>
             </motion.div>
           </div>
         </div>

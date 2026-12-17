@@ -34,6 +34,10 @@ html {
   overflow-x: clip;
 }
 
+section[id] {
+  scroll-margin-top: 72px;
+}
+
 body {
   background-color: var(--swf-bg);
   color: var(--swf-primary);

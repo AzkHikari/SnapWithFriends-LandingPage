@@ -92,7 +92,7 @@ export default function BookingCalculator({
   return (
     <section
       id="kalkulator"
-      className="relative py-20 sm:py-28"
+      className="relative py-14 sm:py-24"
       aria-labelledby="kalkulator-heading"
     >
       {/* Ambient soft silver backdrop */}
@@ -122,9 +122,9 @@ export default function BookingCalculator({
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-10 sm:gap-6 lg:grid-cols-12 lg:gap-8">
           {/* Left Form Column */}
-          <div className="space-y-6 rounded-3xl border border-white/12 bg-[#0C0C10]/90 p-5 sm:p-8 lg:col-span-7">
+          <div className="space-y-5 rounded-2xl border border-white/12 bg-[#0C0C10]/90 p-4 sm:space-y-6 sm:rounded-3xl sm:p-8 lg:col-span-7">
             {/* Step 1: Jenis Acara */}
             <div>
               <label className="block text-xs font-medium uppercase tracking-[0.2em] text-zinc-400">
@@ -254,7 +254,7 @@ export default function BookingCalculator({
                   value={dateAndLocation}
                   onChange={(e) => setDateAndLocation(e.target.value)}
                   placeholder="Contoh: 24 Jan 2027, Kemang Jakarta Selatan"
-                  className="w-full rounded-xl border border-white/15 bg-white/[0.03] py-3 pl-10 pr-4 text-sm text-white placeholder:text-zinc-500 focus:border-white/40 focus:outline-none focus:ring-2 focus:ring-white/15"
+                  className="w-full rounded-xl border border-white/15 bg-white/[0.03] py-3 pl-10 pr-4 text-base text-white placeholder:text-zinc-500 focus:border-white/40 focus:outline-none focus:ring-2 focus:ring-white/15 sm:text-sm"
                 />
               </div>
             </div>
@@ -286,7 +286,7 @@ export default function BookingCalculator({
 
           {/* Right Summary / Real-Time Output Column */}
           <div className="lg:col-span-5">
-            <div className="sticky top-24 overflow-hidden rounded-3xl border border-white/20 bg-[#0E0E13] p-6 shadow-[0_24px_80px_rgba(0,0,0,0.75)] sm:p-8">
+            <div className="overflow-hidden rounded-2xl border border-white/20 bg-[#0E0E13] p-5 shadow-[0_24px_80px_rgba(0,0,0,0.75)] sm:rounded-3xl sm:p-8 lg:sticky lg:top-24">
               {/* Top silver backlit glow */}
               <div
                 aria-hidden="true"
@@ -299,7 +299,7 @@ export default function BookingCalculator({
                 </p>
 
                 {/* Animated Total Display */}
-                <div className="mt-4 min-h-[60px]">
+                <div className="mt-3.5 min-h-[48px] sm:mt-4 sm:min-h-[60px]">
                   <AnimatePresence mode="wait">
                     <motion.p
                       key={totalDisplay}
@@ -307,7 +307,7 @@ export default function BookingCalculator({
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -8 }}
                       transition={{ duration: 0.22 }}
-                      className="font-serif text-4xl font-normal tracking-tight text-white sm:text-5xl"
+                      className="break-words font-serif text-3xl font-normal tracking-tight text-white sm:text-5xl"
                     >
                       {totalDisplay}
                     </motion.p>

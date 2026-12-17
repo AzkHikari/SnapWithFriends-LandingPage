@@ -10,9 +10,9 @@ interface FooterProps {
 
 export default function Footer({ onOpenQrModal }: FooterProps) {
   return (
-    <footer className="relative border-t border-white/10 bg-[#050507] py-14 sm:py-16">
+    <footer className="relative border-t border-white/10 bg-[#050507] pt-12 pb-24 sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 sm:gap-10 md:grid-cols-12">
           {/* Brand Column */}
           <div className="md:col-span-5">
             <div className="relative h-10 w-[140px]">

@@ -211,7 +211,7 @@ export default function GuestGalleryClient({
         </div>
       </header>
 
-      <main className="relative mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <main className="relative mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-14 lg:px-8">
         {!session ? (
           /* Clean Not-Found State with Retry + Demo Shortcuts */
           <div className="mx-auto max-w-md rounded-3xl border border-white/12 bg-[#0D0D11] p-7 text-center shadow-[0_24px_80px_rgba(0,0,0,0.85)] sm:p-9">
@@ -227,14 +227,14 @@ export default function GuestGalleryClient({
             </p>
 
             <form onSubmit={handleRetrySubmit} className="mt-6 flex gap-2">
-              <div className="relative flex-1">
+              <div className="relative min-w-0 flex-1">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
                 <input
                   type="text"
                   value={retryCode}
                   onChange={(e) => setRetryCode(e.target.value)}
                   placeholder="Masukkan kode sesi..."
-                  className="w-full rounded-full border border-white/15 bg-white/[0.04] py-2.5 pl-10 pr-4 font-mono text-xs text-white placeholder:font-sans placeholder:text-zinc-500 focus:border-white/40 focus:outline-none"
+                  className="w-full rounded-full border border-white/15 bg-white/[0.04] py-2.5 pl-10 pr-4 font-mono text-base text-white placeholder:font-sans placeholder:text-zinc-500 focus:border-white/40 focus:outline-none sm:text-xs"
                 />
               </div>
               <button
@@ -321,7 +321,7 @@ export default function GuestGalleryClient({
                   <span>Photo Strip</span>
                 </div>
 
-                <div className="overflow-hidden rounded-3xl border border-white/15 bg-[#0D0D11] p-3 shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
+                <div className="mx-auto max-w-sm overflow-hidden rounded-3xl border border-white/15 bg-[#0D0D11] p-3 shadow-[0_24px_80px_rgba(0,0,0,0.85)] lg:max-w-none">
                   <button
                     type="button"
                     onClick={() => setLightboxIdx(0)}
@@ -470,18 +470,18 @@ export default function GuestGalleryClient({
           onClick={closeLightbox}
         >
           <div
-            className="flex items-center justify-between border-b border-white/10 px-4 py-3 sm:px-6"
+            className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-6"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-xs text-zinc-400">
+            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+              <span className="shrink-0 font-mono text-xs text-zinc-400">
                 {lightboxIdx + 1} / {allAssets.length}
               </span>
-              <span className="text-sm font-medium text-white">
+              <span className="truncate text-sm font-medium text-white">
                 {allAssets[lightboxIdx].label || allAssets[lightboxIdx].filename}
               </span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 onClick={() => handleDownloadOne(allAssets[lightboxIdx])}
@@ -513,9 +513,9 @@ export default function GuestGalleryClient({
                   stepLightbox(-1);
                 }}
                 aria-label="Foto sebelumnya"
-                className="absolute left-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white transition hover:bg-white hover:text-black sm:left-6"
+                className="absolute left-2.5 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white transition hover:bg-white hover:text-black sm:left-6 sm:h-10 sm:w-10"
               >
-                <ChevronLeft className="h-5 w-5" />
+                <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>
             )}
 
@@ -524,7 +524,7 @@ export default function GuestGalleryClient({
               src={allAssets[lightboxIdx].url}
               alt={allAssets[lightboxIdx].label || "Pratinjau foto SWF"}
               onClick={(e) => e.stopPropagation()}
-              className="max-h-[82vh] max-w-[92vw] rounded-xl object-contain shadow-[0_24px_90px_rgba(0,0,0,0.95)]"
+              className="max-h-[78dvh] max-w-[92vw] rounded-xl object-contain shadow-[0_24px_90px_rgba(0,0,0,0.95)]"
             />
 
             {allAssets.length > 1 && (
@@ -535,9 +535,9 @@ export default function GuestGalleryClient({
                   stepLightbox(1);
                 }}
                 aria-label="Foto berikutnya"
-                className="absolute right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white transition hover:bg-white hover:text-black sm:right-6"
+                className="absolute right-2.5 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white transition hover:bg-white hover:text-black sm:right-6 sm:h-10 sm:w-10"
               >
-                <ChevronRight className="h-5 w-5" />
+                <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>
             )}
           </div>

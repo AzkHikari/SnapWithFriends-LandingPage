@@ -34,7 +34,7 @@ export default function FeaturesSection() {
   return (
     <section
       id="fitur"
-      className="relative py-20 sm:py-28"
+      className="relative py-14 sm:py-24"
       aria-labelledby="fitur-heading"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -44,7 +44,7 @@ export default function FeaturesSection() {
           </p>
           <h2
             id="fitur-heading"
-            className="mt-3 font-serif text-3xl font-normal tracking-tight text-white sm:text-5xl"
+            className="mt-2.5 font-serif text-3xl font-normal tracking-tight text-white sm:mt-3 sm:text-5xl"
           >
             Bukan sekadar booth—{" "}
             <span className="italic text-zinc-300">pengalaman studio</span> di
@@ -52,7 +52,7 @@ export default function FeaturesSection() {
           </h2>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-12 sm:gap-5 md:grid-cols-3">
           {PILLARS.map((item, idx) => {
             const Icon = item.icon;
             return (

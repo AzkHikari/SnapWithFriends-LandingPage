@@ -507,7 +507,7 @@ export default function FrameDollyShowcase({
   return (
     <section
       id="frame"
-      className="relative py-14 sm:py-20"
+      className="relative py-12 sm:py-20"
       aria-labelledby="frame-showcase-heading"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -528,7 +528,7 @@ export default function FrameDollyShowcase({
         {/* Interactive Camera Dolly Stage (Borderless Floating Darkroom Gallery + Puffle choreography) */}
         <div
           ref={stageRef}
-          className="relative mt-7 h-[660px] w-full overflow-hidden rounded-3xl border border-white/[0.06] bg-[#08080A] shadow-[0_36px_120px_rgba(0,0,0,0.92)] sm:h-[600px] md:h-[min(585px,calc(100svh-115px))] md:min-h-[520px]"
+          className="relative mt-6 h-[610px] w-full overflow-hidden rounded-2xl border border-white/[0.06] bg-[#08080A] shadow-[0_36px_120px_rgba(0,0,0,0.92)] sm:mt-7 sm:h-[600px] sm:rounded-3xl md:h-[min(585px,calc(100svh-115px))] md:min-h-[520px]"
         >
           {/* Ambient Darkroom Architectural Wall + Floor Fade */}
           <div
@@ -554,10 +554,10 @@ export default function FrameDollyShowcase({
           <div
             ref={camRef}
             style={{ transformOrigin: "0 0" }}
-            className="relative flex h-full w-full items-start justify-center px-4 pb-36 pt-7 will-change-transform sm:px-8 sm:pt-9 md:pt-10"
+            className="relative flex h-full w-full items-start justify-center px-3 pb-36 pt-5 will-change-transform sm:px-8 sm:pt-9 md:pt-10"
           >
             {/* Shelf Grid: 2-over-3 on phone (Puffle phone wall), 5-across recessed museum alcoves on md+ desktop */}
-            <div className="flex w-full max-w-5xl flex-wrap items-start justify-center gap-x-3 gap-y-4 md:grid md:grid-cols-5 md:gap-4 lg:gap-5">
+            <div className="flex w-full max-w-5xl flex-wrap items-start justify-center gap-x-2.5 gap-y-3 sm:gap-x-3 sm:gap-y-4 md:grid md:grid-cols-5 md:gap-4 lg:gap-5">
               {FRAME_SHOWCASE.map((item, idx) => {
                 const isActive = activeIndex === idx;
                 const isOtherZoomed = isZoomed && !isActive;
@@ -690,17 +690,17 @@ export default function FrameDollyShowcase({
 
                     {/* Floating Puffle-style Label underneath active/hovered alcove */}
                     <div
-                      className={`pointer-events-none mt-2.5 text-center transition-all duration-300 ${
+                      className={`pointer-events-none mt-1.5 text-center transition-all duration-300 sm:mt-2.5 ${
                         isZoomed
                           ? "translate-y-1 opacity-0"
                           : isHovered
                           ? "translate-y-0 opacity-100"
                           : isOtherHovered
                           ? "opacity-25"
-                          : "opacity-80 md:opacity-45"
+                          : "opacity-85 md:opacity-45"
                       }`}
                     >
-                      <p className="font-serif text-sm leading-tight text-white sm:text-[17px]">
+                      <p className="font-serif text-xs leading-tight text-white sm:text-[17px]">
                         {item.first}{" "}
                         <span className="italic text-zinc-300">
                           {item.second}
@@ -715,7 +715,7 @@ export default function FrameDollyShowcase({
 
           {/* Grand Puffle-style Bottom Editorial Display Plaque (fades out cleanly on zoom) */}
           <div
-            className={`pointer-events-none absolute inset-x-0 bottom-8 z-10 flex flex-col items-center px-5 text-center transition-all duration-500 sm:bottom-11 md:bottom-12 ${
+            className={`pointer-events-none absolute inset-x-0 bottom-6 z-10 flex flex-col items-center px-4 text-center transition-all duration-500 sm:bottom-11 sm:px-5 md:bottom-12 ${
               isZoomed
                 ? "translate-y-3 opacity-0"
                 : "translate-y-0 opacity-100"
@@ -724,28 +724,35 @@ export default function FrameDollyShowcase({
             {/* Subtle backlit silver ambient glow behind typography */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-28 w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.09)_0%,rgba(212,212,216,0.03)_48%,transparent_72%)] blur-2xl sm:w-[460px]"
+              className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-28 w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.09)_0%,rgba(212,212,216,0.03)_48%,transparent_72%)] blur-2xl sm:w-[460px]"
             />
 
             {/* Minimalist silver hairline divider */}
             <div
               aria-hidden="true"
-              className="mb-3.5 h-px w-32 bg-gradient-to-r from-transparent via-white/25 to-transparent sm:mb-4 sm:w-44"
+              className="mb-3 h-px w-28 bg-gradient-to-r from-transparent via-white/25 to-transparent sm:mb-4 sm:w-44"
             />
 
-            <p className="font-serif text-3xl leading-none font-normal tracking-tight text-white sm:text-4xl lg:text-[46px]">
+            <p className="font-serif text-[28px] leading-none font-normal tracking-tight text-white sm:text-4xl lg:text-[46px]">
               The <span className="italic text-zinc-200">signature</span> strips
             </p>
 
             {/* Interactive micro-caption: updates smoothly on frame hover */}
-            <p className="mt-2.5 min-h-[18px] text-[10px] font-medium uppercase tracking-[0.22em] text-zinc-400 transition-colors duration-300 sm:text-[11px]">
+            <p className="mt-2 min-h-[18px] text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400 transition-colors duration-300 sm:mt-2.5 sm:text-[11px] sm:tracking-[0.22em]">
               {hoveredItem ? (
                 <span className="text-zinc-200">
                   {hoveredItem.number} · {hoveredItem.first} {hoveredItem.second}{" "}
                   · {hoveredItem.category} · {hoveredItem.poses}
                 </span>
               ) : (
-                <>5 Layout Pilihan · Custom Tema Acara · Klik Frame untuk Detail</>
+                <>
+                  <span className="sm:hidden">
+                    5 Layout · Custom Tema · Tap Frame
+                  </span>
+                  <span className="hidden sm:inline">
+                    5 Layout Pilihan · Custom Tema Acara · Klik Frame untuk Detail
+                  </span>
+                </>
               )}
             </p>
 
@@ -824,7 +831,7 @@ export default function FrameDollyShowcase({
             <div
               role="region"
               aria-live="polite"
-              className={`absolute inset-x-5 bottom-5 z-30 md:inset-x-auto md:bottom-auto md:left-10 md:top-1/2 md:w-[340px] md:-translate-y-1/2 lg:left-12 lg:w-[370px] ${
+              className={`absolute inset-x-4 bottom-4 z-30 md:inset-x-auto md:bottom-auto md:left-10 md:top-1/2 md:w-[340px] md:-translate-y-1/2 lg:left-12 lg:w-[370px] ${
                 panelVisible ? "pointer-events-auto" : "pointer-events-none"
               }`}
             >
@@ -850,13 +857,13 @@ export default function FrameDollyShowcase({
                     : "translate-y-3 opacity-0"
                 }`}
               >
-                <h3 className="font-serif text-3xl leading-none font-normal tracking-tight text-white sm:text-5xl">
+                <h3 className="font-serif text-2xl leading-none font-normal tracking-tight text-white sm:text-4xl md:text-5xl">
                   {activeItem.first}{" "}
                   <span className="italic text-zinc-300">
                     {activeItem.second}
                   </span>
                 </h3>
-                <p className="mt-3 text-xs leading-relaxed text-zinc-300 sm:text-[13px]">
+                <p className="mt-2 text-xs leading-relaxed text-zinc-300 sm:mt-3 sm:text-[13px]">
                   {activeItem.description}
                 </p>
               </div>

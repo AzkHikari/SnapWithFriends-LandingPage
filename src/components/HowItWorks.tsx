@@ -34,24 +34,24 @@ export default function HowItWorks() {
   return (
     <section
       id="alur"
-      className="relative py-20 sm:py-28"
+      className="relative py-14 sm:py-24"
       aria-labelledby="alur-heading"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
+        <div className="text-left sm:text-center">
           <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-zinc-400">
             Alur Pemesanan · How It Works
           </p>
           <h2
             id="alur-heading"
-            className="mt-3 font-serif text-3xl font-normal tracking-tight text-white sm:text-5xl"
+            className="mt-2.5 font-serif text-3xl font-normal tracking-tight text-white sm:mt-3 sm:text-5xl"
           >
             Empat langkah <span className="italic text-zinc-300">tanpa ribet</span>{" "}
             sampai hari-H.
           </h2>
         </div>
 
-        <div className="relative mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="relative mt-9 grid grid-cols-1 gap-4 sm:mt-14 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
           {/* Desktop connecting hairline */}
           <div
             aria-hidden="true"

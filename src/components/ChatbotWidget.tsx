@@ -110,7 +110,7 @@ export default function ChatbotWidget({ open, onToggle }: ChatbotWidgetProps) {
   const showChips = messages.length <= 2 && !loading;
 
   return (
-    <div className="fixed bottom-5 right-4 z-50 sm:bottom-6 sm:right-6">
+    <div className="fixed bottom-4 right-4 z-50 sm:bottom-6 sm:right-6">
       <AnimatePresence>
         {open && (
           <motion.div
@@ -118,7 +118,7 @@ export default function ChatbotWidget({ open, onToggle }: ChatbotWidgetProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
             transition={{ duration: 0.24 }}
-            className="mb-3 flex h-[500px] max-h-[75vh] w-[calc(100vw-2rem)] max-w-[380px] flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#0B0B0F]/95 shadow-[0_24px_80px_rgba(0,0,0,0.88)] backdrop-blur-2xl"
+            className="mb-3 flex h-[480px] max-h-[76dvh] w-[calc(100vw-2rem)] max-w-[380px] flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#0B0B0F]/95 shadow-[0_24px_80px_rgba(0,0,0,0.88)] backdrop-blur-2xl sm:h-[500px]"
             role="dialog"
             aria-label="Asisten CS Snap With Friends"
           >
@@ -229,7 +229,7 @@ export default function ChatbotWidget({ open, onToggle }: ChatbotWidgetProps) {
                   onChange={(e) => setInput(e.target.value)}
                   maxLength={500}
                   placeholder="Tulis pertanyaanmu di sini..."
-                  className="flex-1 bg-transparent px-1.5 py-1 text-xs text-white placeholder:text-zinc-500 focus:outline-none sm:text-sm"
+                  className="flex-1 bg-transparent px-1.5 py-1 text-base text-white placeholder:text-zinc-500 focus:outline-none sm:text-sm"
                 />
                 <button
                   type="submit"
@@ -249,7 +249,7 @@ export default function ChatbotWidget({ open, onToggle }: ChatbotWidgetProps) {
       <button
         type="button"
         onClick={() => onToggle(!open)}
-        className="silver-halo ml-auto flex items-center gap-2.5 rounded-full border border-white/25 bg-[#101015]/95 px-5 py-3 text-sm font-medium text-white backdrop-blur-xl transition hover:scale-[1.03] hover:bg-white hover:text-[#070709]"
+        className="silver-halo ml-auto flex items-center gap-2 rounded-full border border-white/25 bg-[#101015]/95 px-4 py-2.5 text-xs font-medium text-white backdrop-blur-xl transition hover:scale-[1.03] hover:bg-white hover:text-[#070709] sm:gap-2.5 sm:px-5 sm:py-3 sm:text-sm"
         aria-expanded={open}
         aria-label="Buka asisten chat Tanya SWF"
       >
