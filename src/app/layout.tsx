@@ -12,7 +12,7 @@ import "@fontsource/dm-sans/700.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://snapwithfriend.com"),
+  metadataBase: new URL("https://www.swfriends.my.id"),
   title: "Snap With Friends — Photobooth Event, Custom Frame & Instant QR",
   description:
     "Layanan photobooth profesional Snap With Friends (SWF) untuk wedding, corporate, ulang tahun, dan pensi. Cetak cepat studio, custom desain frame, dan Instant QR Softcopy & GIF langsung ke HP.",
@@ -30,10 +30,15 @@ export const metadata: Metadata = {
     icon: "/images/logo/logo-swf-no-bg.png",
     apple: "/images/logo/logo-swf-black-bg-feeds.png",
   },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Snap With Friends",
+  },
   openGraph: {
     type: "website",
     locale: "id_ID",
-    url: "https://snapwithfriend.com",
+    url: "https://www.swfriends.my.id",
     siteName: "Snap With Friends",
     title: "Snap With Friends — Editorial Photobooth & Instant QR Softcopy",
     description:
@@ -60,6 +65,7 @@ export const viewport: Viewport = {
   themeColor: "#070709",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

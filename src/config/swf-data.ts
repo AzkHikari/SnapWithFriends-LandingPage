@@ -46,8 +46,8 @@ export interface FaqItem {
 export const SWF_CONTACT = {
   brandName: "Snap With Friends",
   shortName: "SWF",
-  domain: "snapwithfriend.com",
-  galleryBaseUrl: "https://g.snapwithfriend.com",
+  domain: "www.swfriends.my.id",
+  galleryBaseUrl: "https://www.swfriends.my.id/g",
   whatsappRaw: "6281564983340",
   whatsappDisplay: "+62 815-6498-3340",
   whatsappUrl: "https://wa.me/6281564983340",
