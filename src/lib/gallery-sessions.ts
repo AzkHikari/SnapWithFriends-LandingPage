@@ -1,3 +1,5 @@
+import { list } from "@vercel/blob";
+
 /**
  * Guest QR Gallery Session Data Contract & Resolver.
  *
@@ -164,11 +166,49 @@ export async function getGuestGallerySession(
       }
       if (res.status === 404) return null;
     } catch {
-      // Fall through to demo lookup if local dev / upstream unreachable
+      // Fall through to Blob / demo lookup if local dev / upstream unreachable
     }
   }
 
-  // 2. Local Demo Sessions (also supports short alias "DEMO" or numeric "13276")
+  // 2. Vercel Blob Storage Lookup (built-in production storage on Vercel)
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    try {
+      const targetPath = `sessions/${code}/meta.json`;
+      const { blobs } = await list({
+        prefix: targetPath,
+        limit: 1,
+      });
+      const metaBlob = blobs.find((b) => b.pathname === targetPath);
+      if (metaBlob?.url) {
+        const res = await fetch(metaBlob.url, { cache: "no-store" });
+        if (res.ok) {
+          const data = (await res.json()) as Partial<GuestGallerySession>;
+          if (data && data.printStrip?.url) {
+            return {
+              code: data.code || code,
+              eventName: data.eventName || "Snap With Friends",
+              eventDate: data.eventDate || "",
+              venue: data.venue,
+              expiresAt: data.expiresAt,
+              source: "live",
+              printStrip: {
+                id: data.printStrip.id || `strip-${code}`,
+                url: data.printStrip.url,
+                filename: data.printStrip.filename || `${code}-photo-strip.jpg`,
+                label: data.printStrip.label || "Photo Strip",
+              },
+              gif: data.gif ?? null,
+              rawPhotos: Array.isArray(data.rawPhotos) ? data.rawPhotos : [],
+            };
+          }
+        }
+      }
+    } catch {
+      // Fall through to demo lookup if Blob is temporarily unavailable
+    }
+  }
+
+  // 3. Local Demo Sessions (also supports short alias "DEMO" or numeric "13276")
   if (code === "DEMO" || code === "13276") {
     return DEMO_SESSIONS["SWF-13276"];
   }

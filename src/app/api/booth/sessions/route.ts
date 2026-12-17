@@ -1,0 +1,150 @@
+import { put } from "@vercel/blob";
+import { NextResponse } from "next/server";
+import {
+  normalizeSessionCode,
+  type GalleryPhotoAsset,
+  type GuestGallerySession,
+} from "@/lib/gallery-sessions";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+function verifyBoothApiKey(request: Request): boolean {
+  const expected = process.env.GALLERY_API_KEY?.trim();
+  if (!expected) return true;
+
+  const auth = request.headers.get("authorization")?.trim() ?? "";
+  const bearer = auth.toLowerCase().startsWith("bearer ")
+    ? auth.slice(7).trim()
+    : "";
+  const boothKey = request.headers.get("x-booth-api-key")?.trim() ?? "";
+
+  return bearer === expected || boothKey === expected;
+}
+
+function isUploadBlob(value: unknown): value is Blob {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as Blob).arrayBuffer === "function"
+  );
+}
+
+export async function POST(request: Request) {
+  if (!verifyBoothApiKey(request)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    return NextResponse.json(
+      { error: "BLOB_READ_WRITE_TOKEN belum terhubung di Vercel Storage." },
+      { status: 500 }
+    );
+  }
+
+  try {
+    const form = await request.formData();
+    const rawMeta = form.get("metadata");
+    if (typeof rawMeta !== "string") {
+      return NextResponse.json(
+        { error: "Missing metadata JSON field" },
+        { status: 400 }
+      );
+    }
+
+    const parsed = JSON.parse(rawMeta) as {
+      code?: string;
+      eventName?: string;
+      eventDate?: string;
+      venue?: string;
+      stripLabel?: string;
+      expiresAt?: string;
+    };
+
+    const code = normalizeSessionCode(parsed.code || "");
+    if (!code) {
+      return NextResponse.json(
+        { error: "Invalid session code" },
+        { status: 400 }
+      );
+    }
+
+    const stripEntry: unknown = form.get("strip");
+    if (!isUploadBlob(stripEntry)) {
+      return NextResponse.json(
+        { error: "Missing strip image file" },
+        { status: 400 }
+      );
+    }
+
+    const rawEntries: Blob[] = (form.getAll("rawPhotos") as unknown[]).filter(
+      isUploadBlob
+    );
+
+    // Upload strip + semua pose secara paralel ke Vercel Blob Public Store
+    const [stripBlob, ...rawBlobs] = await Promise.all([
+      put(`sessions/${code}/strip.jpg`, await stripEntry.arrayBuffer(), {
+        access: "public",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: "image/jpeg",
+      }),
+      ...rawEntries.map(async (rawFile, idx) => {
+        const num = String(idx + 1).padStart(2, "0");
+        return put(
+          `sessions/${code}/pose-${num}.jpg`,
+          await rawFile.arrayBuffer(),
+          {
+            access: "public",
+            addRandomSuffix: false,
+            allowOverwrite: true,
+            contentType: "image/jpeg",
+          }
+        );
+      }),
+    ]);
+
+    const rawPhotos: GalleryPhotoAsset[] = rawBlobs.map((blob, idx) => {
+      const num = String(idx + 1).padStart(2, "0");
+      return {
+        id: `raw-${idx + 1}`,
+        url: blob.url,
+        filename: `${code}-pose-${num}.jpg`,
+        label: `Pose ${num}`,
+      };
+    });
+
+    const sessionMeta: Omit<GuestGallerySession, "source"> = {
+      code,
+      eventName: parsed.eventName?.trim() || "Snap With Friends",
+      eventDate: parsed.eventDate?.trim() || "",
+      venue: parsed.venue?.trim() || "",
+      expiresAt: parsed.expiresAt?.trim() || "Tersedia 30 hari",
+      printStrip: {
+        id: `strip-${code}`,
+        url: stripBlob.url,
+        filename: `${code}-photo-strip.jpg`,
+        label: parsed.stripLabel?.trim() || "Photo Strip · 2×6",
+      },
+      gif: null,
+      rawPhotos,
+    };
+
+    await put(`sessions/${code}/meta.json`, JSON.stringify(sessionMeta), {
+      access: "public",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: "application/json; charset=utf-8",
+    });
+
+    return NextResponse.json({ ok: true, session: sessionMeta }, { status: 200 });
+  } catch (err) {
+    return NextResponse.json(
+      {
+        error:
+          err instanceof Error ? err.message : "Gagal menyimpan sesi ke Blob",
+      },
+      { status: 500 }
+    );
+  }
+}
