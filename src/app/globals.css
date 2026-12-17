@@ -6,6 +6,8 @@
  * (Diselaraskan dengan logo resmi SWF & referensi moodboard monochrome backlit)
  */
 :root {
+  --font-newsreader: "Newsreader";
+  --font-dm-sans: "DM Sans";
   --swf-bg: #070709;
   --swf-surface: #0e0e12;
   --swf-surface-elevated: rgba(255, 255, 255, 0.04);
