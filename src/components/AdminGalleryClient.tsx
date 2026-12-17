@@ -12,6 +12,7 @@ import {
   Eye,
   EyeOff,
   LogOut,
+  Printer,
   RefreshCw,
   Search,
   Sparkles,
@@ -241,6 +242,85 @@ export default function AdminGalleryClient({
     window.setTimeout(() => {
       setCopiedCode((prev) => (prev === code ? null : prev));
     }, 1800);
+  }
+
+  function handlePrintStrip(session: AdminSessionSummary) {
+    if (!session.stripUrl) {
+      notify("Foto strip tidak tersedia untuk dicetak");
+      return;
+    }
+
+    // Hidden iframe with exact 4R (4x6 inch) borderless @page layout so browser prints ONLY the strip
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentDocument || iframe.contentWindow?.document;
+    if (!doc || !iframe.contentWindow) {
+      iframe.remove();
+      notify("Gagal membuka dialog cetak");
+      return;
+    }
+
+    const safeUrl = session.stripUrl.replace(/"/g, "&quot;");
+    doc.open();
+    doc.write(`<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>${session.code} — Photo Strip</title>
+  <style>
+    @page { size: 4in 6in; margin: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    img {
+      width: 4in;
+      height: 6in;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <img id="strip-img" src="${safeUrl}" />
+</body>
+</html>`);
+    doc.close();
+
+    const trigger = () => {
+      try {
+        iframe.contentWindow?.focus();
+        iframe.contentWindow?.print();
+      } finally {
+        window.setTimeout(() => iframe.remove(), 1500);
+      }
+    };
+
+    const img = doc.getElementById("strip-img") as HTMLImageElement | null;
+    if (!img || (img.complete && img.naturalWidth > 0)) {
+      window.setTimeout(trigger, 100);
+    } else {
+      img.onload = () => window.setTimeout(trigger, 100);
+      img.onerror = () => {
+        iframe.remove();
+        notify("Gagal memuat gambar untuk dicetak");
+      };
+    }
   }
 
   const filteredSessions: AdminSessionSummary[] = useMemo(() => {
@@ -701,6 +781,17 @@ export default function AdminGalleryClient({
 
                   {/* Right: Actions */}
                   <div className="flex flex-wrap items-center gap-1.5 pl-7 sm:shrink-0 sm:pl-0">
+                    <button
+                      type="button"
+                      disabled={!session.stripUrl}
+                      onClick={() => handlePrintStrip(session)}
+                      title="Cetak Photo Strip (4R)"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/12 px-2.5 text-xs text-zinc-200 transition hover:border-white/35 hover:text-white disabled:opacity-35 cursor-pointer"
+                    >
+                      <Printer className="h-3.5 w-3.5" />
+                      <span>Cetak</span>
+                    </button>
+
                     <button
                       type="button"
                       onClick={() => handleCopyLink(session.code)}
