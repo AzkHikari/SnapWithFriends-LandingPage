@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+/*
+ * Shared Design Tokens — Snap With Friends (SWF)
+ * Tema: Editorial Darkroom / Silver Gelatin Backlit Glow
+ * (Diselaraskan dengan logo resmi SWF & referensi moodboard monochrome backlit)
+ */
+:root {
+  --swf-bg: #070709;
+  --swf-surface: #0e0e12;
+  --swf-surface-elevated: rgba(255, 255, 255, 0.04);
+  --swf-primary: #f4f4f5;
+  --swf-accent: #d4d4d8;
+  --swf-muted: #9a9aa4;
+  --swf-border: rgba(255, 255, 255, 0.1);
+  --swf-border-strong: rgba(255, 255, 255, 0.22);
+  --swf-glow: rgba(244, 244, 245, 0.22);
+  --swf-radius: 16px;
+}
+
+@theme inline {
+  --color-background: var(--swf-bg);
+  --color-surface: var(--swf-surface);
+  --color-foreground: var(--swf-primary);
+  --color-muted: var(--swf-muted);
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--swf-bg);
+  color: var(--swf-primary);
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--swf-bg);
+  color: var(--swf-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle analog film grain overlay (inspired by monochrome backlit bird photo) */
+.darkroom-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+/* Luminous silver backlit breathing aura (lightweight replacement for heavy video) */
+@keyframes backlitDrift {
+  0%,
+  100% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) scale(1.09);
+    opacity: 0.62;
+  }
+}
+
+@keyframes backlitSweep {
+  0%,
+  100% {
+    transform: translate3d(3%, 2%, 0) rotate(-6deg) scale(1);
+    opacity: 0.22;
+  }
+  50% {
+    transform: translate3d(-5%, -3%, 0) rotate(5deg) scale(1.12);
+    opacity: 0.36;
+  }
+}
+
+.animate-backlit-drift {
+  animation: backlitDrift 14s ease-in-out infinite;
+}
+
+.animate-backlit-sweep {
+  animation: backlitSweep 19s ease-in-out infinite;
+}
+
+/* Luminous rim-light utility */
+.silver-halo {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 0 38px -8px rgba(244, 244, 245, 0.32);
+}
+
+.silver-niche-glow {
+  box-shadow:
+    inset 0 0 36px 4px rgba(244, 244, 245, 0.34),
+    0 0 40px -10px rgba(244, 244, 245, 0.25);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #070709;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-backlit-drift,
+  .animate-backlit-sweep {
+    animation: none !important;
+  }
+}
