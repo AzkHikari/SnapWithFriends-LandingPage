@@ -1,6 +1,7 @@
 import { put } from "@vercel/blob";
 import { NextResponse } from "next/server";
 import {
+  buildExpiryMetadata,
   normalizeSessionCode,
   type GalleryPhotoAsset,
   type GuestGallerySession,
@@ -114,12 +115,16 @@ export async function POST(request: Request) {
       };
     });
 
+    const expiry = buildExpiryMetadata(new Date());
+
     const sessionMeta: Omit<GuestGallerySession, "source"> = {
       code,
       eventName: parsed.eventName?.trim() || "Snap With Friends",
       eventDate: parsed.eventDate?.trim() || "",
       venue: parsed.venue?.trim() || "",
-      expiresAt: parsed.expiresAt?.trim() || "Tersedia 30 hari",
+      expiresAt: expiry.expiresAt,
+      createdAtIso: expiry.createdAtIso,
+      expiresAtIso: expiry.expiresAtIso,
       printStrip: {
         id: `strip-${code}`,
         url: stripBlob.url,

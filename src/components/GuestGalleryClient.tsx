@@ -274,6 +274,32 @@ export default function GuestGalleryClient({
               Butuh bantuan? Chat Admin SWF
             </a>
           </div>
+        ) : session.isExpired ? (
+          /* Clean Expired State after 7-day auto-delete deadline */
+          <div className="mx-auto max-w-md rounded-3xl border border-white/12 bg-[#0D0D11] p-7 text-center shadow-[0_24px_80px_rgba(0,0,0,0.85)] sm:p-9">
+            <p className="font-mono text-xs uppercase tracking-[0.22em] text-zinc-400">
+              Sesi · {session.code}
+            </p>
+            <h1 className="mt-3 font-serif text-3xl font-normal text-white">
+              Masa simpan <span className="italic text-zinc-300">telah berakhir</span>
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+              Tautan foto untuk sesi ini otomatis berakhir setelah 7 hari
+              {session.expiresAt ? ` (${session.expiresAt.replace(/^Tersedia hingga\s+/i, "")})` : ""}.
+              Jika kamu masih membutuhkan arsip fotonya, hubungi tim kami.
+            </p>
+            <a
+              href={buildWhatsappChatUrl(
+                `Halo kak, aku mau minta backup foto sesi SWF (${session.code}) yang sudah melewati batas 7 hari ya.`
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-[#F4F4F5] px-5 py-2.5 text-xs font-semibold text-[#070709] transition hover:bg-white"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              Chat Admin SWF
+            </a>
+          </div>
         ) : (
           /* Active Guest Session Gallery */
           <>
@@ -290,11 +316,16 @@ export default function GuestGalleryClient({
                 <h1 className="mt-3 font-serif text-3xl font-normal tracking-tight text-white sm:text-5xl">
                   {session.eventName}
                 </h1>
-                {(session.eventDate || session.venue || session.expiresAt) && (
+                {(session.eventDate || session.venue) && (
                   <p className="mt-2 text-xs text-zinc-400 sm:text-sm">
-                    {[session.eventDate, session.venue, session.expiresAt]
+                    {[session.eventDate, session.venue]
                       .filter(Boolean)
                       .join(" · ")}
+                  </p>
+                )}
+                {session.expiresAt && (
+                  <p className="mt-1 text-xs text-zinc-400 sm:text-sm">
+                    {session.expiresAt}
                   </p>
                 )}
               </div>

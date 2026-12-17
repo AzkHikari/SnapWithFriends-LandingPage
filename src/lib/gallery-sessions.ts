@@ -25,10 +25,78 @@ export interface GuestGallerySession {
   eventDate: string;
   venue?: string;
   expiresAt?: string;
+  createdAtIso?: string;
+  expiresAtIso?: string;
+  isExpired?: boolean;
   source: "live" | "demo";
   printStrip: GalleryPhotoAsset;
   gif?: GalleryPhotoAsset | null;
   rawPhotos: GalleryPhotoAsset[];
+}
+
+export const DEFAULT_RETENTION_DAYS = 7;
+
+const ID_DAYS = [
+  "Minggu",
+  "Senin",
+  "Selasa",
+  "Rabu",
+  "Kamis",
+  "Jumat",
+  "Sabtu",
+] as const;
+
+const ID_MONTHS = [
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember",
+] as const;
+
+export function getGalleryRetentionDays(): number {
+  const parsed = Number.parseInt(process.env.GALLERY_RETENTION_DAYS ?? "", 10);
+  return Number.isFinite(parsed) && parsed >= 1 && parsed <= 90
+    ? parsed
+    : DEFAULT_RETENTION_DAYS;
+}
+
+/** Deterministic Indonesian WIB (UTC+7) deadline string: "Jumat, 25 Desember 2026, 01.25 WIB" */
+export function formatIndonesianDeadlineWib(dateInput: Date | string): string {
+  const base = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+  if (Number.isNaN(base.getTime())) return "";
+  const wib = new Date(base.getTime() + 7 * 60 * 60 * 1000);
+  const dayName = ID_DAYS[wib.getUTCDay()];
+  const day = wib.getUTCDate();
+  const monthName = ID_MONTHS[wib.getUTCMonth()];
+  const year = wib.getUTCFullYear();
+  const hh = String(wib.getUTCHours()).padStart(2, "0");
+  const mm = String(wib.getUTCMinutes()).padStart(2, "0");
+  return `${dayName}, ${day} ${monthName} ${year}, ${hh}.${mm} WIB`;
+}
+
+export function buildExpiryMetadata(createdAt: Date = new Date()): {
+  createdAtIso: string;
+  expiresAtIso: string;
+  expiresAt: string;
+} {
+  const retentionDays = getGalleryRetentionDays();
+  const expiresDate = new Date(
+    createdAt.getTime() + retentionDays * 24 * 60 * 60 * 1000
+  );
+  const expiresAtIso = expiresDate.toISOString();
+  return {
+    createdAtIso: createdAt.toISOString(),
+    expiresAtIso,
+    expiresAt: `Tersedia hingga ${formatIndonesianDeadlineWib(expiresDate)}`,
+  };
 }
 
 export const DEMO_SESSION_CODES = ["SWF-13276", "SWF-13911"] as const;
@@ -184,12 +252,27 @@ export async function getGuestGallerySession(
         if (res.ok) {
           const data = (await res.json()) as Partial<GuestGallerySession>;
           if (data && data.printStrip?.url) {
+            // Backfill 7-day expiry from blob upload timestamp for sessions uploaded before expiresAtIso existed
+            const uploadedBase = metaBlob.uploadedAt
+              ? new Date(metaBlob.uploadedAt)
+              : new Date();
+            const fallbackExpiry = buildExpiryMetadata(uploadedBase);
+            const resolvedExpiresIso =
+              data.expiresAtIso || fallbackExpiry.expiresAtIso;
+            const resolvedExpiresLabel = `Tersedia hingga ${formatIndonesianDeadlineWib(
+              resolvedExpiresIso
+            )}`;
+            const isExpired = Date.now() > Date.parse(resolvedExpiresIso);
+
             return {
               code: data.code || code,
               eventName: data.eventName || "Snap With Friends",
               eventDate: data.eventDate || "",
               venue: data.venue,
-              expiresAt: data.expiresAt,
+              expiresAt: resolvedExpiresLabel,
+              createdAtIso: data.createdAtIso || fallbackExpiry.createdAtIso,
+              expiresAtIso: resolvedExpiresIso,
+              isExpired,
               source: "live",
               printStrip: {
                 id: data.printStrip.id || `strip-${code}`,
