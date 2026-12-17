@@ -5,11 +5,12 @@ export const ADMIN_COOKIE_NAME = "swf_admin_session";
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 jam
 
 export function getAdminSecret(): string {
-  return (
-    process.env.ADMIN_PASSWORD?.trim() ||
-    process.env.GALLERY_API_KEY?.trim() ||
-    ""
-  );
+  // Khusus env var terpisah untuk web admin — tidak pernah fallback ke GALLERY_API_KEY
+  return process.env.SWF_ADMIN_PASSWORD?.trim() || "";
+}
+
+function getSigningSecret(): string {
+  return process.env.SWF_ADMIN_SESSION_SECRET?.trim() || getAdminSecret();
 }
 
 export function isAdminConfigured(): boolean {
@@ -37,14 +38,14 @@ function signPayload(payload: string, secret: string): string {
 }
 
 export function createAdminCookieValue(): string {
-  const secret = getAdminSecret();
+  const secret = getSigningSecret();
   const exp = String(Date.now() + SESSION_TTL_MS);
   const sig = signPayload(exp, secret);
   return `${exp}.${sig}`;
 }
 
 export function verifyAdminCookieValue(rawCookie: string | undefined): boolean {
-  const secret = getAdminSecret();
+  const secret = getSigningSecret();
   if (!secret || !rawCookie) return false;
 
   const parts = rawCookie.split(".");

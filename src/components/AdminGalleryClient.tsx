@@ -11,7 +11,6 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
-  Lock,
   LogOut,
   RefreshCw,
   Search,
@@ -318,70 +317,56 @@ export default function AdminGalleryClient({
           </div>
         </header>
 
-        <main className="flex-1 grid place-items-center px-4 py-12">
+        <main className="flex-1 grid place-items-center px-5 py-12">
           <form
             onSubmit={handleLogin}
-            className="w-full max-w-sm rounded-2xl border border-white/12 bg-[#0D0D11] p-7 space-y-5"
+            className="w-full max-w-[340px] space-y-4"
           >
-            <div className="space-y-1.5">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04]">
-                <Lock className="h-4 w-4 text-zinc-200" />
-              </div>
-              <h1 className="pt-1 font-serif text-2xl font-normal text-white">
-                Admin Galeri Cloud
-              </h1>
-              <p className="text-xs text-zinc-400">
-                Masukkan password admin untuk mengelola sesi foto di Vercel Blob.
-              </p>
-            </div>
+            <h1 className="font-serif text-3xl font-normal tracking-tight text-white text-center mb-6">
+              Admin
+            </h1>
 
             {!adminConfigured && (
-              <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-3.5 py-2.5 text-xs text-amber-200">
-                Env var <code className="font-mono">ADMIN_PASSWORD</code> atau{" "}
-                <code className="font-mono">GALLERY_API_KEY</code> belum diatur
-                di Vercel.
-              </div>
+              <p className="text-center text-xs text-zinc-400">
+                Akses admin belum diaktifkan.
+              </p>
             )}
 
-            <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-zinc-400">
-                Password Admin
-              </span>
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    setLoginError("");
-                  }}
-                  placeholder="••••••••"
-                  autoFocus
-                  className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] pl-3.5 pr-10 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-white/40"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center text-zinc-400 hover:text-white"
-                  aria-label="Tampilkan password"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-            </label>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setLoginError("");
+                }}
+                placeholder="Password"
+                autoFocus
+                disabled={!adminConfigured}
+                className="h-11 w-full rounded-[10px] border border-white/15 bg-[#0D0D11] pl-3.5 pr-10 text-sm text-white placeholder:text-zinc-500 outline-none transition focus:border-white/40 disabled:opacity-40"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center text-zinc-500 transition hover:text-zinc-200 cursor-pointer"
+                aria-label="Tampilkan password"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
 
             {loginError && (
-              <p className="text-xs font-medium text-red-400">{loginError}</p>
+              <p className="text-center text-xs text-red-400">{loginError}</p>
             )}
 
             <button
               type="submit"
-              disabled={loggingIn || !password.trim()}
-              className="h-11 w-full rounded-xl bg-[#F4F4F5] text-sm font-semibold text-[#070709] transition hover:bg-white disabled:opacity-40 cursor-pointer"
+              disabled={loggingIn || !adminConfigured || !password.trim()}
+              className="h-11 w-full rounded-[10px] bg-[#F4F4F5] text-sm font-semibold text-[#070709] transition hover:bg-white disabled:opacity-35 cursor-pointer"
             >
               {loggingIn ? "Memeriksa..." : "Masuk"}
             </button>
@@ -451,11 +436,10 @@ export default function AdminGalleryClient({
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h1 className="font-serif text-3xl font-normal tracking-tight text-white">
-              Manajemen Galeri Cloud
+              Galeri Cloud
             </h1>
             <p className="mt-1 text-xs text-zinc-400">
-              Retensi otomatis {overview?.stats.retentionDays ?? 7} hari ·
-              Vercel Blob Singapore
+              Retensi otomatis {overview?.stats.retentionDays ?? 7} hari
             </p>
           </div>
 
@@ -533,7 +517,7 @@ export default function AdminGalleryClient({
               />
             </div>
             <div className="flex justify-between text-[11px] text-zinc-500">
-              <span>{quotaPct}% dari kuota gratis Hobby 1 GB</span>
+              <span>{quotaPct}% terpakai</span>
               <span>Auto-hapus harian pukul 03.00 WIB</span>
             </div>
           </div>

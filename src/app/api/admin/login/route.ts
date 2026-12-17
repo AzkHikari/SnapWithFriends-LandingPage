@@ -12,11 +12,8 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   if (!isAdminConfigured()) {
     return NextResponse.json(
-      {
-        error:
-          "Password admin belum diatur. Tambahkan env var ADMIN_PASSWORD atau GALLERY_API_KEY di Vercel.",
-      },
-      { status: 500 }
+      { error: "Akses admin belum diaktifkan." },
+      { status: 503 }
     );
   }
 
