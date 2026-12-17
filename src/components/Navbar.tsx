@@ -13,7 +13,7 @@ interface NavbarProps {
 
 const NAV_LINKS = [
   { label: "Frame", href: "#frame" },
-  { label: "Paket & Harga", href: "#kalkulator" },
+  { label: "Paket & Harga", href: "#pricelist" },
   { label: "Galeri", href: "#galeri" },
   { label: "FAQ", href: "#faq" },
 ];
@@ -101,11 +101,11 @@ export default function Navbar({
           </button>
           <a
             id="swf-booking-pill"
-            href="#kalkulator"
+            href="#pricelist"
             title={
               selectedFrameName
                 ? `Frame dipilih: ${selectedFrameName}`
-                : "Buka Kalkulator Booking"
+                : "Lihat Pricelist & Booking"
             }
             className="silver-halo inline-flex items-center gap-2 rounded-full bg-[#F4F4F5] py-2 pl-5 pr-4 text-[13px] font-semibold text-[#070709] transition hover:bg-white"
           >
@@ -142,7 +142,7 @@ export default function Navbar({
           </button>
           <a
             id="swf-booking-pill-mobile"
-            href="#kalkulator"
+            href="#pricelist"
             className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#F4F4F5] px-3 text-xs font-semibold text-[#070709]"
           >
             <span>Booking</span>
@@ -213,7 +213,7 @@ export default function Navbar({
                 Unduh Foto Event
               </button>
               <a
-                href="#kalkulator"
+                href="#pricelist"
                 onClick={() => setMobileOpen(false)}
                 className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#F4F4F5] px-4 py-2.5 text-sm font-semibold text-[#070709]"
               >

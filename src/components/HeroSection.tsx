@@ -62,7 +62,7 @@ export default function HeroSection({ onOpenChat }: HeroSectionProps) {
             className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center"
           >
             <a
-              href="#kalkulator"
+              href="#pricelist"
               className="silver-halo inline-flex items-center justify-center gap-2 rounded-full bg-[#F4F4F5] px-6 py-3 text-sm font-semibold text-[#070709] transition hover:scale-[1.01] hover:bg-white"
             >
               Hitung Estimasi Paket

@@ -43,7 +43,7 @@ export default function Footer({ onOpenQrModal }: FooterProps) {
                 </a>
               </li>
               <li>
-                <a href="#kalkulator" className="transition hover:text-white">
+                <a href="#pricelist" className="transition hover:text-white">
                   Paket &amp; Harga
                 </a>
               </li>

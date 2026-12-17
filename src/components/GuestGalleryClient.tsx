@@ -479,7 +479,7 @@ export default function GuestGalleryClient({
                       <Instagram className="h-4 w-4" />
                     </a>
                     <Link
-                      href="/#kalkulator"
+                      href="/#pricelist"
                       className="rounded-full bg-[#F4F4F5] px-4 py-2 text-xs font-semibold text-[#070709] transition hover:bg-white"
                     >
                       Cek Paket →

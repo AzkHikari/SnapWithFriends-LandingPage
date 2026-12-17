@@ -925,11 +925,11 @@ export default function FrameDollyShowcase({
                   </button>
                   {selectedFrameId === activeItem.id && (
                     <a
-                      href="#kalkulator"
+                      href="#pricelist"
                       onClick={closeNiche}
                       className="border-b border-white/40 pb-0.5 text-[11px] font-medium uppercase tracking-[0.18em] text-zinc-200 transition hover:border-white hover:text-white"
                     >
-                      Ke Kalkulator →
+                      Ke Pricelist →
                     </a>
                   )}
                 </div>

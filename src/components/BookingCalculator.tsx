@@ -91,9 +91,9 @@ export default function BookingCalculator({
 
   return (
     <section
-      id="kalkulator"
+      id="pricelist"
       className="relative py-14 sm:py-24"
-      aria-labelledby="kalkulator-heading"
+      aria-labelledby="pricelist-heading"
     >
       {/* Ambient soft silver backdrop */}
       <div
@@ -106,7 +106,7 @@ export default function BookingCalculator({
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <h2
-              id="kalkulator-heading"
+              id="pricelist-heading"
               className="font-serif text-3xl font-normal tracking-tight text-white sm:text-5xl"
             >
               Simulasi harga <span className="italic text-zinc-300">transparan</span>{" "}
