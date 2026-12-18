@@ -13,10 +13,48 @@ interface IncomingMessage {
   content: string;
 }
 
+interface RagContextItem {
+  id: string;
+  category: string;
+  title: string;
+  content: string;
+  score: number;
+}
+
+interface AnalyzeApiResult {
+  intent: string;
+  confidence: number;
+  escalate_to_operator: boolean;
+  contexts: RagContextItem[];
+}
+
 const RATE_LIMIT_MAX = 15; // Maksimal 15 pesan per jam per IP (PRD 3.2)
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 const MAX_HISTORY_MESSAGES = 8; // Batasi riwayat percakapan maks 6-8 pesan terakhir
 const MAX_INPUT_CHARS = 500;
+const INTENT_RAG_API_URL =
+  process.env.INTENT_RAG_API_URL || "http://127.0.0.1:8000";
+
+async function analyzeWithFastApi(
+  text: string
+): Promise<AnalyzeApiResult | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3000);
+  try {
+    const res = await fetch(`${INTENT_RAG_API_URL}/api/v1/analyze`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, top_k: 3 }),
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as AnalyzeApiResult;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 // In-memory sliding window limiter (cocok untuk MVP / single-instance / VPS)
 const ipHits = new Map<string, number[]>();
@@ -119,6 +157,31 @@ export async function POST(req: NextRequest) {
     [...sanitizedMessages].reverse().find((m) => m.role === "user")?.content ??
     "";
 
+  // 1. Klasifikasi intent & retrieval konteks RAG via FastAPI (graceful if offline)
+  const analyzeResult = await analyzeWithFastApi(latestUserMessage);
+
+  // 2. Jika intent adalah keluhan, teruskan langsung ke operator / WhatsApp
+  if (analyzeResult?.escalate_to_operator) {
+    return NextResponse.json({
+      reply:
+        "Mohon maaf atas kendalanya ya Kak. Keluhan Kakak langsung kami teruskan ke operator SWF agar segera dibantu (cek mesin/cetak ulang/QR). Silakan hubungi operator di lokasi atau klik tombol WhatsApp di bawah ini ya!",
+      fallback: false,
+      escalated: true,
+      intent: analyzeResult.intent,
+      confidence: analyzeResult.confidence,
+      showWhatsappCta: true,
+      whatsappUrl: SWF_CONTACT.whatsappUrl,
+      remainingQuota: limit.remaining,
+    });
+  }
+
+  const ragContextText =
+    analyzeResult && analyzeResult.contexts.length > 0
+      ? analyzeResult.contexts
+          .map((c, i) => `[${i + 1}] (${c.category}) ${c.content}`)
+          .join("\n\n")
+      : undefined;
+
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey === "your_gemini_api_key_here") {
     return fallbackResponse(503, "api_key_not_configured");
@@ -143,7 +206,10 @@ export async function POST(req: NextRequest) {
     const interaction = await Promise.race([
       ai.interactions.create({
         model: modelName,
-        system_instruction: buildChatbotSystemPrompt(),
+        system_instruction: buildChatbotSystemPrompt({
+          ragContext: ragContextText,
+          detectedIntent: analyzeResult?.intent,
+        }),
         input: `${transcript}\nAdmin SWF:`,
         store: false,
         generation_config: {
@@ -164,6 +230,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       reply: replyText,
       fallback: isFallback,
+      intent: analyzeResult?.intent ?? null,
+      confidence: analyzeResult?.confidence ?? null,
+      ragSources: analyzeResult?.contexts.map((c) => c.id) ?? [],
       showWhatsappCta:
         isFallback || detectBookingIntent(latestUserMessage, replyText),
       whatsappUrl: SWF_CONTACT.whatsappUrl,

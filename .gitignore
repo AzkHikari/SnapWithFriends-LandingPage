@@ -20,3 +20,8 @@ next-env.d.ts
 # local dev CMS testing data (never commit)
 /.local-cms/
 /public/local-cms-uploads/
+
+# Python & ChromaDB local cache
+__pycache__/
+*.pyc
+data-science/asisten-cetak/chroma_db/

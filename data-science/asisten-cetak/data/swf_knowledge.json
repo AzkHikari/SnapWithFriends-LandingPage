@@ -1,0 +1,50 @@
+[
+  {
+    "id": "format-1-kertas-1-strip",
+    "category": "tanya_format",
+    "title": "Format Cetak 1 Kertas 1 Strip (4R Utuh)",
+    "content": "Format 1 kertas 1 strip menggunakan 1 lembar kertas foto ukuran 4R (Glossy Studio 260gsm) tanpa dipotong, sehingga menghasilkan 1 cetakan besar ukuran 4R penuh (biasanya berisi 2 hingga 4 pose). Cocok untuk foto grup besar atau tamu yang ingin hasil cetak lebih lega."
+  },
+  {
+    "id": "format-1-kertas-2-strip",
+    "category": "tanya_format",
+    "title": "Format Cetak 1 Kertas 2 Strip (Double 2x6)",
+    "content": "Format 1 kertas 2 strip (Double 2x6) mencetak 2 photo strip ukuran 2x6 inci di atas 1 lembar kertas foto 4R (Glossy Studio 260gsm), lalu dipotong menjadi 2 strip terpisah. Setiap strip berisi 2 atau 3 pose. Cocok untuk foto berdua atau bersama teman agar masing-masing mendapat 1 strip kenang-kenangan."
+  },
+  {
+    "id": "format-softcopy-qr",
+    "category": "tanya_format",
+    "title": "Softcopy Instan, Live Photo/GIF & Desain Frame",
+    "content": "Setiap sesi foto sudah termasuk softcopy digital dan Live Photo/GIF yang bisa diunduh instan dengan scan QR Code di layar booth atau melalui halaman galeri www.swfriends.my.id/g. Template desain frame bisa custom sesuai tema acara."
+  },
+  {
+    "id": "harga-cetak-self-service",
+    "category": "tanya_harga",
+    "title": "Daftar Harga Cetak Self-Service SWF (Contoh/Estimasi Tim)",
+    "content": "Tarif cetak self-service di booth (contoh data tim): Cetak 1 kertas 1 strip (4R utuh) = Rp 25.000 per lembar. Cetak 1 kertas 2 strip (Double 2x6, dapat 2 strip) = Rp 30.000 per lembar. Tambah cetak ulang (reprint) 1 lembar kertas 4R = Rp 15.000 per lembar. Semua sudah termasuk softcopy QR instan."
+  },
+  {
+    "id": "harga-paket-event",
+    "category": "tanya_harga",
+    "title": "Daftar Harga Paket Sewa Photobooth Event SWF",
+    "content": "Paket event SWF: 1) Paket 2 Jam = Rp 1.150.000 (±130 photo strip). 2) Paket 3 Jam = Rp 1.550.000 (±200 photo strip). 3) Paket 4,5 Jam (Favorit) = Rp 2.000.000 (300 photo strip). 4) Paket Custom / Fleksibel (multi-day, corporate, festival) menyesuaikan kebutuhan. Semua paket termasuk cetak cepat, Instant QR Softcopy & GIF, custom frame, operator standby, dan properti."
+  },
+  {
+    "id": "harga-addon-event",
+    "category": "tanya_harga",
+    "title": "Daftar Harga Add-On Event SWF",
+    "content": "Add-on yang tersedia: Extra Hour (+1 Jam) = Rp 400.000; Custom Backdrop = Rp 350.000; Guest Book + Spidol Metalik = Rp 250.000; Props Tambahan Custom = Rp 150.000. Area layanan Jabodetabek & sekitarnya (luar kota tersedia dengan penyesuaian akomodasi)."
+  },
+  {
+    "id": "pembayaran-qris-dan-dp",
+    "category": "pembayaran",
+    "title": "Metode Pembayaran & Verifikasi QRIS Statis",
+    "content": "Pembayaran di booth self-service mendukung QRIS statis (GoPay, OVO, DANA, ShopeePay, mobile banking) dan tunai. Pembayaran QRIS statis tidak terverifikasi otomatis oleh sistem—konfirmasi pembayaran dilakukan secara manual oleh operator di lokasi setelah menunjukkan bukti bayar. Untuk booking event, konfirmasi DP, jadwal, dan transfer bank dilakukan melalui WhatsApp admin resmi SWF (+62 815-6498-3340)."
+  },
+  {
+    "id": "keluhan-dan-eskalasi-operator",
+    "category": "keluhan",
+    "title": "Penanganan Keluhan & Bantuan Operator",
+    "content": "Jika mengalami kendala teknis seperti hasil cetak buram/kepotong, printer macet, kertas habis, layar booth freeze, QR galeri error, atau masalah pembayaran QRIS, segera hubungi operator yang bertugas di lokasi atau chat admin resmi SWF di WhatsApp https://wa.me/6281564983340 untuk penanganan langsung atau cetak ulang."
+  }
+]
