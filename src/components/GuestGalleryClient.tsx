@@ -58,6 +58,12 @@ async function triggerFileDownload(url: string, filename: string) {
   }
 }
 
+function isVideoAsset(asset?: GalleryPhotoAsset | null): boolean {
+  if (!asset) return false;
+  const target = `${asset.url} ${asset.filename}`.toLowerCase();
+  return target.includes(".mp4") || target.includes(".webm");
+}
+
 export default function GuestGalleryClient({
   requestedCode,
   session,
@@ -68,6 +74,10 @@ export default function GuestGalleryClient({
   const [downloadingAll, setDownloadingAll] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [retryCode, setRetryCode] = useState("");
+  const hasLiveVideo = isVideoAsset(session?.gif);
+  const [stripViewMode, setStripViewMode] = useState<"live" | "photo">(() =>
+    hasLiveVideo ? "live" : "photo"
+  );
 
   const allAssets: GalleryPhotoAsset[] = session
     ? [
@@ -345,26 +355,77 @@ export default function GuestGalleryClient({
 
             {/* Main Content Grid: Left = Printed Photo Strip, Right = Studio Photos */}
             <div className="mt-9 grid grid-cols-1 gap-8 lg:grid-cols-12">
-              {/* Photo Strip Column */}
+              {/* Photo Strip / Live Photo Column */}
               <div className="lg:col-span-5">
-                <div className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-zinc-400">
-                  <Sparkles className="h-3.5 w-3.5 text-zinc-300" />
-                  <span>Photo Strip</span>
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-zinc-400">
+                    <Sparkles className="h-3.5 w-3.5 text-zinc-300" />
+                    <span>
+                      {hasLiveVideo && stripViewMode === "live"
+                        ? "Live Photo"
+                        : "Photo Strip"}
+                    </span>
+                  </div>
+
+                  {hasLiveVideo && (
+                    <div className="inline-flex rounded-full border border-white/15 bg-white/[0.04] p-0.5 text-[11px]">
+                      <button
+                        type="button"
+                        onClick={() => setStripViewMode("live")}
+                        className={`rounded-full px-3 py-1 font-medium transition cursor-pointer ${
+                          stripViewMode === "live"
+                            ? "bg-[#F4F4F5] text-[#070709]"
+                            : "text-zinc-400 hover:text-white"
+                        }`}
+                      >
+                        Live
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setStripViewMode("photo")}
+                        className={`rounded-full px-3 py-1 font-medium transition cursor-pointer ${
+                          stripViewMode === "photo"
+                            ? "bg-[#F4F4F5] text-[#070709]"
+                            : "text-zinc-400 hover:text-white"
+                        }`}
+                      >
+                        Foto
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <div className="mx-auto max-w-sm overflow-hidden rounded-3xl border border-white/15 bg-[#0D0D11] p-3 shadow-[0_24px_80px_rgba(0,0,0,0.85)] lg:max-w-none">
                   <button
                     type="button"
-                    onClick={() => setLightboxIdx(0)}
+                    onClick={() =>
+                      setLightboxIdx(
+                        hasLiveVideo && stripViewMode === "live" ? 1 : 0
+                      )
+                    }
                     className="group relative block aspect-[2/3] w-full overflow-hidden rounded-2xl bg-black"
                   >
-                    {/* Standard img tag so live external URLs from the booth app always load without domain whitelist errors */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={session.printStrip.url}
-                      alt={`Photo Strip ${session.code} Snap With Friends`}
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
-                    />
+                    {hasLiveVideo &&
+                    stripViewMode === "live" &&
+                    session.gif?.url ? (
+                      <video
+                        src={session.gif.url}
+                        poster={session.printStrip.url}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      /* Standard img tag so live external URLs from the booth app always load without domain whitelist errors */
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={session.printStrip.url}
+                        alt={`Photo Strip ${session.code} Snap With Friends`}
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                      />
+                    )}
                     <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-black/65 text-white backdrop-blur-md transition group-hover:bg-white group-hover:text-[#070709]">
                       <Maximize2 className="h-4 w-4" />
                     </span>
@@ -391,7 +452,11 @@ export default function GuestGalleryClient({
                         className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 py-2.5 text-xs font-medium text-zinc-200 transition hover:border-white/35 hover:text-white"
                       >
                         <Film className="h-3.5 w-3.5" />
-                        Unduh GIF / Boomerang
+                        {downloadingId === session.gif.id
+                          ? "Mengunduh..."
+                          : hasLiveVideo
+                            ? "Unduh Live Photo (Video)"
+                            : "Unduh GIF / Boomerang"}
                       </button>
                     )}
                   </div>
@@ -550,13 +615,26 @@ export default function GuestGalleryClient({
               </button>
             )}
 
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={allAssets[lightboxIdx].url}
-              alt={allAssets[lightboxIdx].label || "Pratinjau foto SWF"}
-              onClick={(e) => e.stopPropagation()}
-              className="max-h-[78dvh] max-w-[92vw] rounded-xl object-contain shadow-[0_24px_90px_rgba(0,0,0,0.95)]"
-            />
+            {isVideoAsset(allAssets[lightboxIdx]) ? (
+              <video
+                src={allAssets[lightboxIdx].url}
+                autoPlay
+                loop
+                muted
+                playsInline
+                controls
+                onClick={(e) => e.stopPropagation()}
+                className="max-h-[78dvh] max-w-[92vw] rounded-xl object-contain shadow-[0_24px_90px_rgba(0,0,0,0.95)]"
+              />
+            ) : (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={allAssets[lightboxIdx].url}
+                alt={allAssets[lightboxIdx].label || "Pratinjau foto SWF"}
+                onClick={(e) => e.stopPropagation()}
+                className="max-h-[78dvh] max-w-[92vw] rounded-xl object-contain shadow-[0_24px_90px_rgba(0,0,0,0.95)]"
+              />
+            )}
 
             {allAssets.length > 1 && (
               <button

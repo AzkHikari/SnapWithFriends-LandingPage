@@ -81,15 +81,33 @@ export async function POST(request: Request) {
     const rawEntries: Blob[] = (form.getAll("rawPhotos") as unknown[]).filter(
       isUploadBlob
     );
+    const liveEntry: unknown = form.get("liveVideo");
+    const liveBlobFile = isUploadBlob(liveEntry) ? liveEntry : null;
+    const isLiveWebm =
+      liveBlobFile?.type?.toLowerCase().includes("webm") ?? false;
+    const liveExt = isLiveWebm ? "webm" : "mp4";
+    const liveContentType = isLiveWebm ? "video/webm" : "video/mp4";
 
-    // Upload strip + semua pose secara paralel ke Vercel Blob Public Store
-    const [stripBlob, ...rawBlobs] = await Promise.all([
+    // Upload strip + live video (jika ada) + semua pose secara paralel ke Vercel Blob
+    const [stripBlob, uploadedLiveBlob, ...rawBlobs] = await Promise.all([
       put(`sessions/${code}/strip.jpg`, await stripEntry.arrayBuffer(), {
         access: "public",
         addRandomSuffix: false,
         allowOverwrite: true,
         contentType: "image/jpeg",
       }),
+      liveBlobFile
+        ? put(
+            `sessions/${code}/live-photo.${liveExt}`,
+            await liveBlobFile.arrayBuffer(),
+            {
+              access: "public",
+              addRandomSuffix: false,
+              allowOverwrite: true,
+              contentType: liveContentType,
+            }
+          )
+        : Promise.resolve(null),
       ...rawEntries.map(async (rawFile, idx) => {
         const num = String(idx + 1).padStart(2, "0");
         return put(
@@ -131,7 +149,14 @@ export async function POST(request: Request) {
         filename: `${code}-photo-strip.jpg`,
         label: parsed.stripLabel?.trim() || "Photo Strip · 2×6",
       },
-      gif: null,
+      gif: uploadedLiveBlob
+        ? {
+            id: `live-${code}`,
+            url: uploadedLiveBlob.url,
+            filename: `${code}-live-photo.${liveExt}`,
+            label: `Live Photo · ${liveExt.toUpperCase()}`,
+          }
+        : null,
       rawPhotos,
     };
 
