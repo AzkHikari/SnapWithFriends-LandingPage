@@ -182,48 +182,114 @@ export async function POST(req: NextRequest) {
           .join("\n\n")
       : undefined;
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || apiKey === "your_gemini_api_key_here") {
+  const systemPrompt = buildChatbotSystemPrompt({
+    ragContext: ragContextText,
+    detectedIntent: analyzeResult?.intent,
+  });
+
+  const groqApiKey = process.env.GROQ_API_KEY?.trim();
+  const geminiApiKey = process.env.GEMINI_API_KEY?.trim();
+  const hasGroq = Boolean(
+    groqApiKey && groqApiKey !== "your_groq_api_key_here"
+  );
+  const hasGemini = Boolean(
+    geminiApiKey && geminiApiKey !== "your_gemini_api_key_here"
+  );
+
+  if (!hasGroq && !hasGemini) {
     return fallbackResponse(503, "api_key_not_configured");
   }
 
-  // Format recent multi-turn history compactly for stateless server call
-  const transcript = sanitizedMessages
-    .map((m) =>
-      m.role === "user" ? `Pengunjung: ${m.content}` : `Admin SWF: ${m.content}`
-    )
-    .join("\n");
-
-  const modelName = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
-
   try {
-    const ai = new GoogleGenAI({ apiKey });
+    let rawReply = "";
 
-    const timeoutPromise = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error("upstream_timeout")), 12000)
-    );
+    if (hasGemini && geminiApiKey) {
+      // Format recent multi-turn history compactly for stateless server call
+      const transcript = sanitizedMessages
+        .map((m) =>
+          m.role === "user"
+            ? `Pengunjung: ${m.content}`
+            : `Admin SWF: ${m.content}`
+        )
+        .join("\n");
 
-    const interaction = await Promise.race([
-      ai.interactions.create({
-        model: modelName,
-        system_instruction: buildChatbotSystemPrompt({
-          ragContext: ragContextText,
-          detectedIntent: analyzeResult?.intent,
+      const modelName = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+      const ai = new GoogleGenAI({ apiKey: geminiApiKey });
+
+      const timeoutPromise = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error("upstream_timeout")), 12000)
+      );
+
+      const interaction = await Promise.race([
+        ai.interactions.create({
+          model: modelName,
+          system_instruction: systemPrompt,
+          input: `${transcript}\nAdmin SWF:`,
+          store: false,
+          generation_config: {
+            max_output_tokens: 380,
+          },
         }),
-        input: `${transcript}\nAdmin SWF:`,
-        store: false,
-        generation_config: {
-          max_output_tokens: 380,
-        },
-      }),
-      timeoutPromise,
-    ]);
+        timeoutPromise,
+      ]);
+
+      rawReply =
+        typeof interaction.output_text === "string"
+          ? interaction.output_text
+          : "";
+    } else if (hasGroq && groqApiKey) {
+      const groqModel = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      try {
+        const groqRes = await fetch(
+          "https://api.groq.com/openai/v1/chat/completions",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${groqApiKey}`,
+            },
+            body: JSON.stringify({
+              model: groqModel,
+              messages: [
+                { role: "system", content: systemPrompt },
+                ...sanitizedMessages.map((m) => ({
+                  role: m.role,
+                  content: m.content,
+                })),
+              ],
+              max_tokens: 380,
+              temperature: 0.4,
+            }),
+            signal: controller.signal,
+          }
+        );
+
+        if (!groqRes.ok) {
+          const errText = await groqRes.text().catch(() => "");
+          console.error(
+            `[/api/chat] Groq HTTP ${groqRes.status}:`,
+            errText.slice(0, 400)
+          );
+          const errObj = new Error("groq_upstream_error") as Error & {
+            status?: number;
+          };
+          errObj.status = groqRes.status;
+          throw errObj;
+        }
+
+        const groqJson = (await groqRes.json()) as {
+          choices?: Array<{ message?: { content?: string } }>;
+        };
+        rawReply = groqJson.choices?.[0]?.message?.content ?? "";
+      } finally {
+        clearTimeout(timer);
+      }
+    }
 
     const replyText =
-      typeof interaction.output_text === "string" &&
-      interaction.output_text.trim().length > 0
-        ? interaction.output_text.trim()
-        : CHATBOT_FALLBACK_MESSAGE;
+      rawReply.trim().length > 0 ? rawReply.trim() : CHATBOT_FALLBACK_MESSAGE;
 
     const isFallback = replyText === CHATBOT_FALLBACK_MESSAGE;
 
@@ -239,6 +305,7 @@ export async function POST(req: NextRequest) {
       remainingQuota: limit.remaining,
     });
   } catch (err: unknown) {
+    console.error("[/api/chat] upstream exception:", err);
     const status =
       typeof err === "object" &&
       err !== null &&

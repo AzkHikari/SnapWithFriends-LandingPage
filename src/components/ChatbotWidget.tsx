@@ -2,7 +2,10 @@
 
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MessageCircle, X, Send, Sparkles, ExternalLink } from "lucide-react";
+import { MessageCircle, X, Send, ExternalLink } from "lucide-react";
+import ChatbotAvatarPhoto, {
+  type AvatarState,
+} from "@/components/ChatbotAvatarPhoto";
 import {
   QUICK_REPLY_CHIPS,
   CHATBOT_FALLBACK_MESSAGE,
@@ -31,8 +34,22 @@ const INITIAL_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "assistant",
   content:
-    "Halo Kak! Selamat datang di Snap With Friends. Mau tanya soal paket 4,5 jam (300 strip), kebutuhan listrik/tempat, atau custom frame? Pilih pertanyaan cepat di bawah atau langsung ketik ya!",
+    "Halo Kak! Aku Evelyn, asisten virtual Snap With Friends. Mau tanya soal format cetak, harga paket, atau custom frame? Pilih pertanyaan cepat di bawah atau langsung ketik ya!",
 };
+
+function renderFormattedMessage(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold text-white">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
 
 export default function ChatbotWidget({
   open,
@@ -43,7 +60,23 @@ export default function ChatbotWidget({
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [avatarState, setAvatarState] = useState<AvatarState>("idle");
   const bottomRef = useRef<HTMLDivElement>(null);
+  const avatarTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function scheduleAvatarReset(delayMs: number) {
+    if (avatarTimerRef.current) clearTimeout(avatarTimerRef.current);
+    avatarTimerRef.current = setTimeout(() => {
+      setAvatarState("idle");
+      avatarTimerRef.current = null;
+    }, delayMs);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (avatarTimerRef.current) clearTimeout(avatarTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (open) {
@@ -65,6 +98,11 @@ export default function ChatbotWidget({
     setMessages(nextHistory);
     setInput("");
     setLoading(true);
+    if (avatarTimerRef.current) {
+      clearTimeout(avatarTimerRef.current);
+      avatarTimerRef.current = null;
+    }
+    setAvatarState("thinking");
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 14000);
@@ -84,17 +122,29 @@ export default function ChatbotWidget({
 
       const data = await res.json().catch(() => null);
 
+      const replyText =
+        data && typeof data.reply === "string" && data.reply.trim()
+          ? data.reply
+          : CHATBOT_FALLBACK_MESSAGE;
+      const isFallback = Boolean(data?.fallback || !res.ok);
+
       const botMsg: ChatMessage = {
         id: `a-${Date.now()}`,
         role: "assistant",
-        content:
-          data && typeof data.reply === "string" && data.reply.trim()
-            ? data.reply
-            : CHATBOT_FALLBACK_MESSAGE,
+        content: replyText,
         showWhatsappCta: Boolean(data?.showWhatsappCta || !res.ok),
-        isFallback: Boolean(data?.fallback || !res.ok),
+        isFallback,
       };
       setMessages((prev) => [...prev, botMsg]);
+
+      if (isFallback) {
+        setAvatarState("sorry");
+        scheduleAvatarReset(3200);
+      } else {
+        setAvatarState("talking");
+        const talkMs = Math.min(4500, Math.max(1800, replyText.length * 25));
+        scheduleAvatarReset(talkMs);
+      }
     } catch {
       setMessages((prev) => [
         ...prev,
@@ -106,6 +156,8 @@ export default function ChatbotWidget({
           isFallback: true,
         },
       ]);
+      setAvatarState("sorry");
+      scheduleAvatarReset(3200);
     } finally {
       clearTimeout(timer);
       setLoading(false);
@@ -130,21 +182,23 @@ export default function ChatbotWidget({
             transition={{ duration: 0.24 }}
             className="mb-3 flex h-[480px] max-h-[76dvh] w-[calc(100vw-2rem)] max-w-[380px] flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#0B0B0F]/95 shadow-[0_24px_80px_rgba(0,0,0,0.88)] backdrop-blur-2xl sm:h-[500px]"
             role="dialog"
-            aria-label="Asisten CS Snap With Friends"
+            aria-label="Evelyn - Asisten CS Snap With Friends"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-5 py-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/[0.08] text-white shadow-[0_0_20px_rgba(244,244,245,0.2)]">
-                  <Sparkles className="h-4 w-4" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-white">
-                    Asisten SWF
+            <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-4 py-2.5">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <ChatbotAvatarPhoto
+                  state={loading ? "thinking" : avatarState}
+                  size={72}
+                  className="shrink-0"
+                />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-white">
+                    Evelyn
                   </p>
                   <p className="flex items-center gap-1.5 text-[11px] text-zinc-400">
-                    <span className="h-1.5 w-1.5 rounded-full bg-white shadow-[0_0_6px_#fff]" />
-                    CS Virtual · Online 24/7
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-white shadow-[0_0_6px_#fff]" />
+                    <span className="truncate">Asisten SWF · Online 24/7</span>
                   </p>
                 </div>
               </div>
@@ -174,7 +228,9 @@ export default function ChatbotWidget({
                         : "rounded-bl-sm border border-white/10 bg-white/[0.05] text-zinc-200"
                     }`}
                   >
-                    {msg.content}
+                    {msg.role === "assistant"
+                      ? renderFormattedMessage(msg.content)
+                      : msg.content}
                   </div>
                   {msg.showWhatsappCta && msg.role === "assistant" && (
                     <a
@@ -196,12 +252,8 @@ export default function ChatbotWidget({
 
               {loading && (
                 <div className="flex items-start">
-                  <div className="rounded-2xl rounded-bl-sm border border-white/10 bg-white/[0.05] px-4 py-3 text-xs text-zinc-400">
-                    <span className="inline-flex gap-1">
-                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300" />
-                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300 [animation-delay:150ms]" />
-                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300 [animation-delay:300ms]" />
-                    </span>
+                  <div className="rounded-2xl rounded-bl-sm border border-white/10 bg-white/[0.05] px-3 py-2">
+                    <ChatbotAvatarPhoto state="thinking" size={56} />
                   </div>
                 </div>
               )}
