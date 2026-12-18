@@ -30,6 +30,7 @@ import type {
   AdminSessionSummary,
 } from "@/lib/admin-blob";
 import SiteCmsPanels, { type CmsTabId } from "@/components/admin/SiteCmsPanels";
+import AiChatbotPanel from "@/components/admin/AiChatbotPanel";
 
 interface AdminGalleryClientProps {
   initialAuthenticated: boolean;
@@ -37,7 +38,7 @@ interface AdminGalleryClientProps {
 }
 
 type StatusFilter = "all" | "active" | "expired";
-type AdminNavTab = "cloud" | CmsTabId;
+type AdminNavTab = "cloud" | "ai" | CmsTabId;
 
 const SIDEBAR_ITEMS: {
   id: AdminNavTab;
@@ -46,6 +47,7 @@ const SIDEBAR_ITEMS: {
   icon: typeof Cloud;
 }[] = [
   { id: "cloud", label: "Galeri Cloud", group: "cloud", icon: Cloud },
+  { id: "ai", label: "Chatbot & AI", group: "cms", icon: Sparkles },
   { id: "hero", label: "Hero & Strip", group: "cms", icon: LayoutTemplate },
   { id: "frames", label: "Koleksi Frame", group: "cms", icon: Images },
   { id: "pricelist", label: "Pricelist", group: "cms", icon: Tag },
@@ -626,7 +628,12 @@ export default function AdminGalleryClient({
               </div>
             )}
 
-            {activeTab !== "cloud" ? (
+            {activeTab === "ai" ? (
+              <AiChatbotPanel
+                onNotify={notify}
+                onUnauthorized={handleUnauthorized}
+              />
+            ) : activeTab !== "cloud" ? (
               <SiteCmsPanels
                 activeTab={activeTab}
                 onNotify={notify}
