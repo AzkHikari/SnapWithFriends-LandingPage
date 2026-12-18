@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowLeft,
+  BarChart3,
   BookOpen,
   CalendarPlus,
   Camera,
@@ -32,6 +33,7 @@ import type {
 } from "@/lib/admin-blob";
 import SiteCmsPanels, { type CmsTabId } from "@/components/admin/SiteCmsPanels";
 import AiChatbotPanel from "@/components/admin/AiChatbotPanel";
+import AnalyticsDashboardPanel from "@/components/admin/AnalyticsDashboardPanel";
 import AdminGuidelinePanel from "@/components/admin/AdminGuidelinePanel";
 
 interface AdminGalleryClientProps {
@@ -40,7 +42,7 @@ interface AdminGalleryClientProps {
 }
 
 type StatusFilter = "all" | "active" | "expired";
-type AdminNavTab = "cloud" | "ai" | CmsTabId | "guideline";
+type AdminNavTab = "cloud" | "analytics" | "ai" | CmsTabId | "guideline";
 
 const SIDEBAR_ITEMS: {
   id: AdminNavTab;
@@ -49,6 +51,7 @@ const SIDEBAR_ITEMS: {
   icon: typeof Cloud;
 }[] = [
   { id: "cloud", label: "Galeri Cloud", group: "cloud", icon: Cloud },
+  { id: "analytics", label: "Analitik & Data", group: "cloud", icon: BarChart3 },
   { id: "ai", label: "Chatbot & AI", group: "cms", icon: Sparkles },
   { id: "hero", label: "Hero & Strip", group: "cms", icon: LayoutTemplate },
   { id: "frames", label: "Koleksi Frame", group: "cms", icon: Images },
@@ -662,6 +665,11 @@ export default function AdminGalleryClient({
 
             {activeTab === "guideline" ? (
               <AdminGuidelinePanel onNavigate={(tab) => setActiveTab(tab)} />
+            ) : activeTab === "analytics" ? (
+              <AnalyticsDashboardPanel
+                onNotify={notify}
+                onUnauthorized={handleUnauthorized}
+              />
             ) : activeTab === "ai" ? (
               <AiChatbotPanel
                 onNotify={notify}
