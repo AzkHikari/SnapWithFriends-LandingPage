@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowLeft,
+  BookOpen,
   CalendarPlus,
   Camera,
   Check,
@@ -31,6 +32,7 @@ import type {
 } from "@/lib/admin-blob";
 import SiteCmsPanels, { type CmsTabId } from "@/components/admin/SiteCmsPanels";
 import AiChatbotPanel from "@/components/admin/AiChatbotPanel";
+import AdminGuidelinePanel from "@/components/admin/AdminGuidelinePanel";
 
 interface AdminGalleryClientProps {
   initialAuthenticated: boolean;
@@ -38,12 +40,12 @@ interface AdminGalleryClientProps {
 }
 
 type StatusFilter = "all" | "active" | "expired";
-type AdminNavTab = "cloud" | "ai" | CmsTabId;
+type AdminNavTab = "cloud" | "ai" | CmsTabId | "guideline";
 
 const SIDEBAR_ITEMS: {
   id: AdminNavTab;
   label: string;
-  group: "cloud" | "cms";
+  group: "cloud" | "cms" | "guide";
   icon: typeof Cloud;
 }[] = [
   { id: "cloud", label: "Galeri Cloud", group: "cloud", icon: Cloud },
@@ -59,6 +61,12 @@ const SIDEBAR_ITEMS: {
     icon: MessageSquareQuote,
   },
   { id: "contact", label: "Kontak & Brand", group: "cms", icon: Phone },
+  {
+    id: "guideline",
+    label: "Dokumen Guideline",
+    group: "guide",
+    icon: BookOpen,
+  },
 ];
 
 function formatBytes(bytes: number): string {
@@ -615,6 +623,30 @@ export default function AdminGalleryClient({
                 </button>
               );
             })}
+
+            <div className="px-3.5 pb-1.5 pt-5 text-[10px] font-medium uppercase tracking-[0.2em] text-zinc-500">
+              Bantuan
+            </div>
+
+            {SIDEBAR_ITEMS.filter((i) => i.group === "guide").map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`flex h-10 w-full items-center gap-3 rounded-xl px-3.5 text-left text-[13px] transition cursor-pointer ${
+                    active
+                      ? "bg-[#F4F4F5] font-semibold text-[#070709]"
+                      : "font-medium text-zinc-400 hover:bg-white/[0.04] hover:text-white"
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
           </div>
         </aside>
 
@@ -628,7 +660,9 @@ export default function AdminGalleryClient({
               </div>
             )}
 
-            {activeTab === "ai" ? (
+            {activeTab === "guideline" ? (
+              <AdminGuidelinePanel onNavigate={(tab) => setActiveTab(tab)} />
+            ) : activeTab === "ai" ? (
               <AiChatbotPanel
                 onNotify={notify}
                 onUnauthorized={handleUnauthorized}
