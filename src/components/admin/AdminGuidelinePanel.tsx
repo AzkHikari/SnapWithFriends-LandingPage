@@ -4,23 +4,31 @@ import { useEffect, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
+  Calendar,
   CalendarPlus,
   Camera,
   CheckCircle2,
   Cloud,
   Copy,
+  Download,
+  FolderOpen,
+  HardDrive,
   Images,
   Info,
   LayoutTemplate,
   Maximize2,
   MessageSquareQuote,
+  Monitor,
+  Palette,
   Phone,
   Printer,
   RotateCcw,
   Save,
   ShieldCheck,
+  Sliders,
   Sparkles,
   Tag,
+  Ticket,
   Trash2,
   Upload,
   X,
@@ -42,8 +50,9 @@ interface VisualStep {
 }
 
 interface GuideSection {
-  id: GuidelineTargetTab;
-  category: "cloud" | "cms";
+  id: string;
+  targetTab?: GuidelineTargetTab;
+  category: "cloud" | "cms" | "app";
   title: string;
   badge: string;
   icon: typeof Cloud;
@@ -52,9 +61,13 @@ interface GuideSection {
   notes?: string[];
 }
 
+const APP_RELEASE_URL =
+  "https://github.com/ultra-dot/SnapWithFriends/releases/latest";
+
 const GUIDE_SECTIONS: GuideSection[] = [
   {
     id: "cloud",
+    targetTab: "cloud",
     category: "cloud",
     title: "Galeri Cloud",
     badge: "Foto Sesi Booth & QR",
@@ -93,6 +106,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "hero",
+    targetTab: "hero",
     category: "cms",
     title: "Hero & Strip Awal",
     badge: "Kolase Halaman Depan",
@@ -117,6 +131,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "frames",
+    targetTab: "frames",
     category: "cms",
     title: "Koleksi Frame",
     badge: "Rak Template #frame",
@@ -162,6 +177,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "pricelist",
+    targetTab: "pricelist",
     category: "cms",
     title: "Pricelist & Add-on",
     badge: "Kalkulator #pricelist",
@@ -213,6 +229,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "gallery",
+    targetTab: "gallery",
     category: "cms",
     title: "Galeri Landing",
     badge: "Section #galeri",
@@ -249,6 +266,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "testimonials",
+    targetTab: "testimonials",
     category: "cms",
     title: "Testimoni & FAQ",
     badge: "Ulasan & Pertanyaan Umum",
@@ -284,6 +302,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "contact",
+    targetTab: "contact",
     category: "cms",
     title: "Kontak & Brand",
     badge: "WhatsApp, IG & Area",
@@ -306,12 +325,244 @@ const GUIDE_SECTIONS: GuideSection[] = [
       },
     ],
   },
+  // ================= PANDUAN APLIKASI PHOTOBOOTH (DESKTOP APP) =================
+  {
+    id: "app-kiosk",
+    category: "app",
+    title: "Layar Depan & Akses Operator",
+    badge: "Aplikasi Booth · Kiosk",
+    icon: Monitor,
+    summary:
+      "Menjalankan aplikasi Snap With Friends Desktop di laptop/PC Windows, masuk ke menu pengaturan operator, dan memahami alur tamu dari awal sampai cetak.",
+    steps: [
+      {
+        title: "Buka Aplikasi & Masuk Pengaturan Operator (Tap Logo 5×)",
+        description:
+          "Saat aplikasi dijalankan, booth langsung masuk ke layar depan (Idle) yang siap disentuh tamu. Untuk membuka pengaturan admin, tap logo Snap With Friends di bagian atas layar 5 kali berturut-turut lalu masukkan PIN.",
+        bullets: [
+          "Tersedia dua pilihan file rilis: Setup.exe (installer standar) dan Portable.exe (langsung jalan tanpa instalasi).",
+          "PIN default operator adalah 1234 — dapat diganti kapan saja di tab Keamanan.",
+          "Gunakan tombol Toggle Fullscreen di kiri bawah pengaturan untuk masuk/keluar layar penuh, dan Keluar ke Desktop untuk menutup aplikasi beserta engine kamera DSLR dengan rapi.",
+        ],
+        image: "/images/guideline/app-idle.jpg",
+        imageCaption:
+          "Layar depan Kiosk (Idle) dengan tombol Mulai Foto dan logo di tengah atas sebagai pemicu menu Operator (tap 5×).",
+      },
+      {
+        title: "Alur Tamu: Form Data Tamu, Pilih Frame, Foto & Review",
+        description:
+          "Setelah tamu menekan Mulai Foto, alur otomatis berjalan sesuai pengaturan: Form Data Tamu (jika aktif), Pilih Frame, Pembayaran QRIS/Voucher (jika berbayar), Sesi Foto dengan preview frame 1:1, lalu Review & Cetak.",
+        bullets: [
+          "Di layar Form Data Tamu, sapaan otomatis menyesuaikan nama yang diketik tamu dan setiap kolom dapat diatur Sembunyikan, Opsional, atau Wajib.",
+          "Di layar Pilih Frame, frame yang memiliki harga khusus otomatis menampilkan label harga di bawah namanya.",
+        ],
+        image: "/images/guideline/app-guest-form.jpg",
+        imageCaption:
+          "Layar Form Data Tamu dengan sapaan dinamis dan kolom opsional/wajib sesuai pengaturan booth.",
+      },
+      {
+        title: "Pilih Frame & Sesi Foto dengan Preview Frame 1:1",
+        description:
+          "Tamu memilih template frame yang diinginkan, lalu masuk ke layar kamera. Sisi kiri mengatur timer, cermin, dan 8 filter warna; sisi kanan menampilkan preview hasil foto yang langsung masuk ke kotak frame.",
+        bullets: [
+          "Timer dapat diatur Mati, 3 detik, atau 5 detik; mode cermin (mirror) dapat dinyalakan/dimatikan langsung oleh tamu.",
+          "Sistem otomatis merekam klip pendek sebelum shutter untuk menghasilkan video Live Photo MP4 5 detik.",
+          "Setelah semua pose selesai, tamu masuk ke layar Review untuk menukar foto antar kotak, geser/zoom, ganti filter, retake, dan menentukan jumlah cetak.",
+        ],
+        image: "/images/guideline/app-frame-select.jpg",
+        imageCaption:
+          "Layar Pilih Frame menampilkan daftar template aktif beserta jumlah foto dan harga (jika diatur).",
+      },
+      {
+        title: "Tampilan Layar Kamera Saat Sesi Berlangsung",
+        description:
+          "Live View kamera tampil penuh di tengah layar dengan tombol Mulai Foto (atau Ambil Foto per pose jika lanjut otomatis dimatikan) dan pratinjau frame di sisi kanan.",
+        image: "/images/guideline/app-capture.jpg",
+        imageCaption:
+          "Layar kamera aktif dengan kontrol timer, cermin, 8 filter warna, dan pratinjau frame 1:1 di samping kanan.",
+      },
+    ],
+  },
+  {
+    id: "app-booth",
+    category: "app",
+    title: "Pengaturan Booth, Live Photo & Data Tamu",
+    badge: "Aplikasi Booth · Tab Booth",
+    icon: Sliders,
+    summary:
+      "Mengatur mode operasional booth, jeda foto, batas retake, format video Live Photo (9:16 Story & Reels atau 2:3), tema layar, serta kolom Form Data Tamu.",
+    steps: [
+      {
+        title: "Pilih Mode Operasi & Atur Alur Sesi Foto",
+        description:
+          "Bagian atas tab Booth menyediakan 3 mode operasi utama yang langsung mengubah alur layar depan dan pembayaran.",
+        bullets: [
+          "Self-Service — tamu membayar via QRIS atau kode voucher sebelum mulai foto.",
+          "Event Reguler — sesi gratis menggunakan koleksi frame reguler dan folder penyimpanan standar.",
+          "Event Khusus — menggunakan profil acara tertentu dengan folder hasil, daftar frame, dan hitungan cetak terpisah.",
+          "Atur Format Live Photo ke 9:16 Story & Reels (1080×1920 latar blur + strip melayang, siap post IG/TikTok) atau 2:3 Strip Asli (1080×1620).",
+          "Di bagian bawah tab Booth, aktifkan Form Data Tamu lalu atur masing-masing kolom (Nama, No. WhatsApp, Email) ke Sembunyikan, Opsional, atau Wajib.",
+        ],
+        image: "/images/guideline/app-booth.jpg",
+        imageCaption:
+          "Tab Booth: pilihan 3 mode operasi, timer, lanjut otomatis/per foto, batas cetak, retake, Format Live Photo, dan Form Data Tamu.",
+      },
+    ],
+  },
+  {
+    id: "app-appearance",
+    category: "app",
+    title: "Tampilan & Branding Event",
+    badge: "Aplikasi Booth · Tab Tampilan",
+    icon: Palette,
+    summary:
+      "Menyesuaikan latar belakang (warna solid, gambar, atau video loop MP4), warna aksen, font, judul layar depan, dan logo custom sesuai tema acara klien.",
+    steps: [
+      {
+        title: "Ganti Background, Logo & Lihat Pratinjau Langsung",
+        description:
+          "Setiap perubahan di tab Tampilan langsung terlihat pada kotak Pratinjau di bagian atas dan tersimpan otomatis.",
+        bullets: [
+          "Pilih Latar Belakang: Bawaan, Warna solid, atau Foto / Video (mendukung gambar PNG/JPG dan video loop MP4).",
+          "Tentukan apakah latar belakang tampil di Layar Depan Saja atau Semua Layar.",
+          "Unggah logo acara custom, ubah warna aksen tombol, dan klik Reset Default jika ingin kembali ke tampilan awal.",
+        ],
+        image: "/images/guideline/app-appearance.jpg",
+        imageCaption:
+          "Tab Tampilan dilengkapi pratinjau langsung, pilihan latar belakang warna/gambar/video loop, dan opsi reset default.",
+      },
+    ],
+  },
+  {
+    id: "app-events-frames",
+    category: "app",
+    title: "Event Khusus & Kelola Frame",
+    badge: "Aplikasi Booth · Event & Frame",
+    icon: Calendar,
+    summary:
+      "Membuat profil acara terpisah di tab Event Khusus serta menambah, mengedit posisi slot, dan memberi harga per frame di tab Frame.",
+    steps: [
+      {
+        title: "Buat Profil Event Khusus per Acara",
+        description:
+          "Saat menangani acara klien (misalnya wedding atau corporate), buat profil baru agar seluruh foto, hasil cetak, dan template frame tidak tercampur dengan sesi reguler.",
+        bullets: [
+          "Ketik nama acara baru lalu klik Buat & Aktifkan.",
+          "Atur jumlah lembar cetak default, tampilkan judul event di layar depan, atau tambahkan frame khusus khusus acara tersebut.",
+          "Gunakan tombol folder untuk membuka langsung folder hasil cetak dan sesi milik event yang dipilih.",
+        ],
+        image: "/images/guideline/app-events.jpg",
+        imageCaption:
+          "Tab Event Khusus untuk memisahkan folder cetak, sesi, dan koleksi frame setiap acara.",
+      },
+      {
+        title: "Upload Template PNG & Atur Harga Cepat di Tab Frame",
+        description:
+          "Tab Frame menampilkan seluruh template yang tersedia. Kamu bisa menambah frame baru dari file PNG maupun mengubah status aktif dan harganya langsung di kartu.",
+        bullets: [
+          "Klik + Tambah Frame lalu pilih file PNG template — area slot warna hijau (chroma key) otomatis terdeteksi menjadi kotak foto.",
+          "Klik tombol Aktif/Nonaktif untuk menyembunyikan frame dari layar tamu tanpa menghapusnya.",
+          "Isi kolom Rp langsung di bawah nama frame untuk memberi harga khusus per frame (kosongkan agar gratis / mengikuti harga dasar).",
+        ],
+        image: "/images/guideline/app-frames.jpg",
+        imageCaption:
+          "Tab Frame: daftar template aktif dengan input harga cepat per frame, tombol Edit, dan + Tambah Frame.",
+      },
+    ],
+  },
+  {
+    id: "app-pricing",
+    category: "app",
+    title: "Harga, QRIS Custom & Voucher",
+    badge: "Aplikasi Booth · Tab Harga & Voucher",
+    icon: Ticket,
+    summary:
+      "Mengatur tarif cetak, mengganti gambar QRIS statis dengan pengatur posisi/zoom, dan membuat kode voucher promo atau gratis.",
+    steps: [
+      {
+        title: "Atur Tarif, Upload QRIS Custom & Buat Kode Voucher",
+        description:
+          "Semua pengaturan transaksi untuk mode Self-Service maupun frame berbayar diatur terpusat di tab Harga & Voucher.",
+        bullets: [
+          "Isi Harga 1 Lembar dan Tambahan per Lembar (add-on cetak), lalu klik Simpan Harga.",
+          "Klik Ganti QRIS untuk mengunggah gambar QRIS milikmu, lalu geser (drag) dan atur slider Zoom agar kode QR pas di tengah kotak.",
+          "Buat voucher secara Manual atau Generate Acak (batch), pilih jenis potongan (Gratis 100%, Diskon %, atau Potongan Rp), kuota pakai, dan tanggal kedaluwarsa.",
+        ],
+        image: "/images/guideline/app-pricing.jpg",
+        imageCaption:
+          "Tab Harga & Voucher dengan pengaturan tarif, crop/zoom QRIS Custom, dan pembuatan kode voucher.",
+      },
+    ],
+  },
+  {
+    id: "app-devices",
+    category: "app",
+    title: "Kamera (DSLR USB / Webcam) & Printer",
+    badge: "Aplikasi Booth · Tab Perangkat",
+    icon: Camera,
+    summary:
+      "Menghubungkan kamera DSLR langsung lewat USB (Canon, Nikon, Sony) maupun Webcam/Capture Card, serta mengatur tray, ukuran kertas, dan kualitas cetak printer Windows.",
+    steps: [
+      {
+        title: "Hubungkan Kamera DSLR USB & Atur Printer Windows",
+        description:
+          "Pilih mode kamera dan printer sebelum acara dimulai, lalu uji langsung menggunakan tombol Tes Jepret dan Test cetak.",
+        bullets: [
+          "Mode Kamera: pilih DSLR USB untuk kabel USB langsung (engine digiCamControl sudah terpasang bawaan), Webcam / Capture untuk HDMI capture card, atau Hot-Folder untuk tethering eksternal.",
+          "Pastikan lampu status DSLR USB berwarna hijau (contoh: Terhubung: Canon EOS 1100D). Jika belum terbaca, tutup aplikasi bawaan kamera (seperti Canon EOS Utility), lalu klik Pindai Ulang atau klik tombol Log → Salin Log untuk diagnosa cepat.",
+          "Printer: pilih printer fisik Windows (seperti Canon G6000 / Epson L3210 / L8050), atur Tray Kertas (Rear Tray / Cassette), Ukuran Kertas (4×6), Kualitas Cetak (High), dan klik Setting Driver jika perlu mengatur jenis kertas Photo Paper / Borderless.",
+        ],
+        image: "/images/guideline/app-devices.jpg",
+        imageCaption:
+          "Tab Perangkat: status DSLR USB terhubung (lampu hijau), tombol Tes Jepret & Log, serta pengaturan Tray, Ukuran Kertas, dan Kualitas Printer.",
+      },
+    ],
+    notes: [
+      "Jika memakai kamera DSLR lewat kabel USB, pastikan Canon EOS Utility / EOS Webcam Utility tidak sedang aktif di background karena dapat mengunci koneksi USB kamera.",
+    ],
+  },
+  {
+    id: "app-cloud-local",
+    category: "app",
+    title: "Sinkronisasi Cloud & Galeri Lokal",
+    badge: "Aplikasi Booth · Cloud & Lokal",
+    icon: HardDrive,
+    summary:
+      "Menghubungkan Desktop App ke server galeri QR (swfriends.my.id) dengan antrean offline SQLite, serta mengelola seluruh hasil sesi di komputer melalui Galeri Lokal.",
+    steps: [
+      {
+        title: "Hubungkan Cloud Sync & Pantau Antrean Upload",
+        description:
+          "Di tab Cloud & Galeri, aplikasi otomatis mengunggah foto strip, foto pose satuan, dan video Live Photo setiap selesai sesi. Jika internet terputus saat event, antrean disimpan di SQLite lokal dan otomatis terkirim saat koneksi kembali.",
+        bullets: [
+          "Pastikan Domain Galeri QR (https://www.swfriends.my.id), Backend API Base URL (https://www.swfriends.my.id/api/booth), dan API Key sudah terisi dengan benar.",
+          "Gunakan tombol Sync Sekarang untuk memicu upload manual atau menyinkronkan status sesi yang sudah dihapus di cloud.",
+        ],
+        image: "/images/guideline/app-cloud.jpg",
+        imageCaption:
+          "Tab Cloud & Galeri menampilkan ringkasan antrean SQLite lokal, pengaturan domain QR, endpoint API, dan tombol Sync Sekarang.",
+      },
+      {
+        title: "Kelola Sesi, Kirim WA Tamu & Export CSV di Galeri Lokal",
+        description:
+          "Tab Galeri Lokal menyimpan seluruh riwayat sesi di komputer lengkap dengan data tamu (Nama, WhatsApp, Email) sehingga operator tetap bisa melayani tamu yang lupa scan QR.",
+        bullets: [
+          "Cari sesi berdasarkan kode (SWF-XXXXX), nama event, atau nama/nomor WA tamu.",
+          "Gunakan tombol aksi di setiap baris: Preview foto, Cetak ulang, Tampilkan QR sesi, tombol WA (1 klik buka WhatsApp dengan link galeri terisi otomatis), Salin Link, Buka Folder, atau Hapus.",
+          "Klik Export CSV di kanan atas untuk mengunduh rekap spreadsheet lengkap (Kode Sesi, Waktu, Event, Nama Tamu, Email, No. WhatsApp, Frame, dan Link QR).",
+        ],
+        image: "/images/guideline/app-local-gallery.jpg",
+        imageCaption:
+          "Tab Galeri Lokal dengan ringkasan penyimpanan, info nama/WA/email tamu, tombol cetak ulang, QR, WA, dan Export CSV.",
+      },
+    ],
+  },
 ];
 
 export default function AdminGuidelinePanel({
   onNavigate,
 }: AdminGuidelinePanelProps) {
-  const [filter, setFilter] = useState<"all" | "cloud" | "cms">("all");
+  const [filter, setFilter] = useState<"all" | "cloud" | "cms" | "app">("all");
   const [lightbox, setLightbox] = useState<{
     src: string;
     caption: string;
@@ -344,18 +595,19 @@ export default function AdminGuidelinePanel({
           </h1>
           <p className="mt-1 text-xs text-zinc-400">
             Panduan bergambar langkah demi langkah untuk mengoperasikan Galeri
-            Cloud dan seluruh menu pengelola konten landing page. Klik gambar
-            mana saja untuk memperbesar.
+            Cloud, pengelola konten Landing Page, dan Aplikasi Photobooth
+            Desktop. Klik gambar mana saja untuk memperbesar.
           </p>
         </div>
 
         {/* Category Filter Pills */}
-        <div className="inline-flex w-fit items-center gap-1 rounded-xl border border-white/12 bg-[#0D0D11] p-1">
+        <div className="inline-flex w-fit flex-wrap items-center gap-1 rounded-xl border border-white/12 bg-[#0D0D11] p-1">
           {(
             [
-              ["all", "Semua Fitur"],
+              ["all", "Semua"],
               ["cloud", "Galeri Cloud"],
-              ["cms", "Konten Website"],
+              ["cms", "Landing Page"],
+              ["app", "Aplikasi Booth"],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -375,50 +627,108 @@ export default function AdminGuidelinePanel({
       </div>
 
       {/* Quick Start 3-Step Strip */}
-      <div className="rounded-2xl border border-white/12 bg-[#0D0D11] p-5">
-        <div className="mb-3.5 flex items-center gap-2 text-xs font-semibold text-white">
-          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-          <span>Alur Cepat Mengubah Konten Website</span>
+      {filter === "app" ? (
+        <div className="rounded-2xl border border-white/12 bg-[#0D0D11] p-5">
+          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs font-semibold text-white">
+              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+              <span>Alur Cepat Menjalankan Aplikasi Photobooth</span>
+            </div>
+            <a
+              href={APP_RELEASE_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 text-[11px] font-medium text-zinc-100 transition hover:border-white/35 hover:bg-white/[0.12]"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>Download Installer Terbaru</span>
+            </a>
+          </div>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div className="rounded-xl border border-white/10 bg-[#09090D] p-3.5">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                Langkah 01
+              </span>
+              <p className="mt-1 text-xs font-semibold text-white">
+                Buka Pengaturan (Tap Logo 5×)
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
+                Tap logo Snap With Friends di bagian atas layar depan 5 kali
+                lalu masukkan PIN operator (default: 1234).
+              </p>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-[#09090D] p-3.5">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                Langkah 02
+              </span>
+              <p className="mt-1 text-xs font-semibold text-white">
+                Cek Kamera, Printer &amp; Frame
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
+                Pastikan lampu DSLR USB hijau (atau webcam aktif), uji Tes
+                Jepret &amp; Test cetak printer, serta aktifkan frame acara.
+              </p>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-[#09090D] p-3.5">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                Langkah 03
+              </span>
+              <p className="mt-1 text-xs font-semibold text-white">
+                Kembali ke Kiosk &amp; Mulai Foto
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
+                Klik Kembali ke Kiosk (dan Toggle Fullscreen). Foto strip, pose
+                satuan, dan video Live Photo otomatis terunggah ke QR.
+              </p>
+            </div>
+          </div>
         </div>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-          <div className="rounded-xl border border-white/10 bg-[#09090D] p-3.5">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-              Langkah 01
-            </span>
-            <p className="mt-1 text-xs font-semibold text-white">
-              Pilih Menu di Sidebar
-            </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
-              Buka bagian yang ingin diperbarui (Hero, Frame, Pricelist, Galeri,
-              Testimoni/FAQ, atau Kontak).
-            </p>
+      ) : (
+        <div className="rounded-2xl border border-white/12 bg-[#0D0D11] p-5">
+          <div className="mb-3.5 flex items-center gap-2 text-xs font-semibold text-white">
+            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+            <span>Alur Cepat Mengubah Konten Website</span>
           </div>
-          <div className="rounded-xl border border-white/10 bg-[#09090D] p-3.5">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-              Langkah 02
-            </span>
-            <p className="mt-1 text-xs font-semibold text-white">
-              Edit Teks atau Upload Gambar
-            </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
-              Ubah data langsung di form. Item baru selalu muncul di paling atas
-              agar langsung terlihat.
-            </p>
-          </div>
-          <div className="rounded-xl border border-white/10 bg-[#09090D] p-3.5">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-              Langkah 03
-            </span>
-            <p className="mt-1 text-xs font-semibold text-white">
-              Klik Simpan Perubahan
-            </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
-              Perubahan disimpan khusus untuk menu yang sedang dibuka dan
-              langsung aktif di landing page.
-            </p>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div className="rounded-xl border border-white/10 bg-[#09090D] p-3.5">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                Langkah 01
+              </span>
+              <p className="mt-1 text-xs font-semibold text-white">
+                Pilih Menu di Sidebar
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
+                Buka bagian yang ingin diperbarui (Hero, Frame, Pricelist,
+                Galeri, Testimoni/FAQ, atau Kontak).
+              </p>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-[#09090D] p-3.5">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                Langkah 02
+              </span>
+              <p className="mt-1 text-xs font-semibold text-white">
+                Edit Teks atau Upload Gambar
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
+                Ubah data langsung di form. Item baru selalu muncul di paling
+                atas agar langsung terlihat.
+              </p>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-[#09090D] p-3.5">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                Langkah 03
+              </span>
+              <p className="mt-1 text-xs font-semibold text-white">
+                Klik Simpan Perubahan
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
+                Perubahan disimpan khusus untuk menu yang sedang dibuka dan
+                langsung aktif di landing page.
+              </p>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Detailed Feature Guides with Per-Step Screenshots */}
       <div className="space-y-5">
@@ -452,14 +762,26 @@ export default function AdminGuidelinePanel({
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => onNavigate(section.id)}
-                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.05] px-3 text-[11px] font-medium text-zinc-100 transition hover:border-white/35 hover:bg-white/[0.1] cursor-pointer"
-                >
-                  <span>Buka Menu</span>
-                  <ArrowRight className="h-3 w-3" />
-                </button>
+                {section.targetTab ? (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(section.targetTab!)}
+                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.05] px-3 text-[11px] font-medium text-zinc-100 transition hover:border-white/35 hover:bg-white/[0.1] cursor-pointer"
+                  >
+                    <span>Buka Menu</span>
+                    <ArrowRight className="h-3 w-3" />
+                  </button>
+                ) : section.id === "app-kiosk" ? (
+                  <a
+                    href={APP_RELEASE_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.05] px-3 text-[11px] font-medium text-zinc-100 transition hover:border-white/35 hover:bg-white/[0.1]"
+                  >
+                    <Download className="h-3 w-3" />
+                    <span>Download App</span>
+                  </a>
+                ) : null}
               </div>
 
               {/* Per-step cards with screenshots */}
@@ -660,6 +982,35 @@ export default function AdminGuidelinePanel({
                 (folder <code>cms/</code>), sehingga pembersihan otomatis 7 hari
                 pada Galeri Cloud tidak akan pernah menghapus konten landing
                 page.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-[#09090D] p-3.5">
+            <FolderOpen className="mt-0.5 h-4 w-4 shrink-0 text-zinc-300" />
+            <div>
+              <p className="text-xs font-semibold text-white">
+                Operasional Offline &amp; Antrean SQLite (Aplikasi Booth)
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
+                Saat internet mati di lokasi acara, aplikasi desktop tetap bisa
+                memotret dan mencetak normal. Semua sesi disimpan di antrean
+                lokal dan otomatis terunggah ke QR begitu koneksi kembali.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-[#09090D] p-3.5">
+            <Camera className="mt-0.5 h-4 w-4 shrink-0 text-zinc-300" />
+            <div>
+              <p className="text-xs font-semibold text-white">
+                Troubleshooting Kamera DSLR USB
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
+                Colok kabel data kamera langsung ke port USB laptop (hindari USB
+                hub) dan tutup Canon EOS Utility. Jika kamera belum terbaca,
+                buka <strong>Perangkat → Log → Salin Log</strong> untuk cek
+                penyebabnya.
               </p>
             </div>
           </div>
