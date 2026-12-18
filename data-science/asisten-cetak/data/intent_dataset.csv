@@ -1,0 +1,151 @@
+text,intent
+satu kertas dapat berapa strip foto ya?,tanya_format
+bedanya 1 kertas 1 strip sama 1 kertas 2 strip apa kak?,tanya_format
+format cetak 2x6 itu maksudnya gimana?,tanya_format
+ukuran kertas cetaknya pakai 4R atau apa?,tanya_format
+kalau pilih satu kertas dua strip nanti dipotong atau utuh?,tanya_format
+dalam satu strip ada berapa pose foto?,tanya_format
+bisa pilih 3 pose atau 4 pose per strip gak?,tanya_format
+format cetak yang paling sering dipakai acara wedding apa?,tanya_format
+softcopy fotonya dapat juga gak setelah cetak?,tanya_format
+cara dapetin file digital atau GIF lewat QR gimana?,tanya_format
+kertas cetaknya glossy atau matte ya?,tanya_format
+frame fotonya bisa custom desain sendiri gak?,tanya_format
+satu sesi foto langsung cetak berapa lembar?,tanya_format
+apakah satu kertas bisa jadi dua strip terpisah?,tanya_format
+ukuran strip 2x6 cm atau inci ya kak?,tanya_format
+kalau foto berdua masing-masing dapat 1 strip gak?,tanya_format
+gmn cara kerja format 1 kertas 2 strip?,tanya_format
+fto yg dicetak ukurannya brp kali brp?,tanya_format
+ada pilihan frame 4R selain photo strip gak?,tanya_format
+hasil cetaknya tahan air dan gak gampang luntur?,tanya_format
+kalau cetak 1 kertas 1 strip gambarnya lebih besar ya?,tanya_format
+softcopy live photo atau gif bisa diunduh lewat mana?,tanya_format
+jumlah pose dalam 1 strip bisa request gak?,tanya_format
+apakah desain template frame sudah termasuk di semua format?,tanya_format
+format cetak self-service di booth pilihnya di layar ya?,tanya_format
+hrg cetak per lembar berapa kak?,tanya_harga
+brp harga cetak 1 strip foto?,tanya_harga
+kalau tambah cetak 1 lembar lagi kena biaya berapa?,tanya_harga
+harga paket photobooth 3 jam berapa ya?,tanya_harga
+daftar harga paket 4.5 jam dan 6 jam dong min,tanya_harga
+kalau nambah 100 strip harganya nambah berapa?,tanya_harga
+biaya custom frame tema event berapa ya?,tanya_harga
+paket 200 strip harganya brp?,tanya_harga
+ada promo atau diskon untuk acara kampus atau wisuda gak?,tanya_harga
+berapa harga cetak format 1 kertas 2 strip?,tanya_harga
+kalau mau cetak ulang foto yang sama bayar lagi berapa?,tanya_harga
+total biaya sewa photobooth 6 jam + custom frame brp?,tanya_harga
+harga add-on properti tema topi kacamata berapa?,tanya_harga
+tambah durasi 1 jam perpanjangan di lokasi biayanya berapa?,tanya_harga
+pricelist lengkap untuk acara ulang tahun berapa ya?,tanya_harga
+cetak tambahan per kertas 4R harganya berapa?,tanya_harga
+brp tarif kalau acara di luar Jabodetabek?,tanya_harga
+paket termurah untuk event kecil berapa kak?,tanya_harga
+biaya cetak satuan di booth self-service berapa ya?,tanya_harga
+kalau cetak 2 lembar untuk 4 orang jadi bayar berapa?,tanya_harga
+apakah harga paket sudah termasuk kru dan transportasi?,tanya_harga
+hrg add-on tambah 100 strip msh 150rb gak?,tanya_harga
+estimasi budget buat acara pensi 300 tamu brp?,tanya_harga
+kalau cuma mau cetak 1 kertas 1 strip harganya sama gak?,tanya_harga
+ada biaya tambahan kalau pilih cetak glossy?,tanya_harga
+cara bayarnya lewat apa aja kak?,pembayaran
+bisa bayar pakai QRIS gak di booth?,pembayaran
+pembayaran QRIS nya statis atau otomatis terverifikasi?,pembayaran
+kalau sudah bayar QRIS konfirmasinya ke siapa?,pembayaran
+bisa transfer bank atau harus cash?,pembayaran
+untuk booking acara DP nya berapa persen ya?,pembayaran
+"pelunasan pembayaran dilakukan kapan, sebelum atau sesudah acara?",pembayaran
+qris gopay ovo dana shopeepay bisa dipakai semua?,pembayaran
+bukti transfer kirim ke whatsapp admin atau upload di web?,pembayaran
+apakah ada invoice resmi untuk acara kantor corporate?,pembayaran
+bayar cetak tambahan di tempat bisa pakai tunai gak?,pembayaran
+rekening bank untuk transfer booking atas nama siapa?,pembayaran
+sudah scan qris dan transfer tapi belum ada konfirmasi nih,pembayaran
+metode pembayaran yang diterima SWF apa saja?,pembayaran
+kalau batal acara apakah uang DP bisa kembali?,pembayaran
+bisa bayar pakai kartu debit atau kredit di lokasi?,pembayaran
+format pembayaran termin untuk vendor kampus bisa gak?,pembayaran
+habis bayar qris statis langsung cetak atau tunggu operator?,pembayaran
+apakah ada biaya admin kalau bayar lewat QRIS?,pembayaran
+no rekening tujuan transfer mana kak?,pembayaran
+mau konfirmasi pembayaran DP untuk tanggal 20 ya,pembayaran
+pembayaran via e-wallet bisa langsung di kasir booth?,pembayaran
+kalau bayar lunas di awal dapat potongan gak?,pembayaran
+minimal DP buat lock tanggal acara berapa rupiah?,pembayaran
+gimana cara verifikasi pembayaran QRIS statis di booth?,pembayaran
+kak hasil cetaknya kok buram dan bergaris ya?,keluhan
+printer boothnya macet kertasnya gak mau keluar,keluhan
+foto saya kepotong kepalanya di hasil cetak,keluhan
+sudah bayar tapi fotonya belum kecetak sampai sekarang,keluhan
+scan QR code nya error terus gak bisa download softcopy,keluhan
+antrean boothnya lama banget karena printernya lambat,keluhan
+warna hasil cetak terlalu gelap gak sesuai di layar,keluhan
+kertas cetaknya habis di tengah acara gimana ini?,keluhan
+saya minta cetak 2 strip tapi yang keluar cuma 1,keluhan
+layar sentuh boothnya nge-freeze gak bisa diklik,keluhan
+tolong panggilkan operator dong mesinnya bermasalah,keluhan
+kualitas kertasnya agak terlipat waktu keluar dari printer,keluhan
+kode galeri saya tidak ditemukan waktu mau unduh foto,keluhan
+kru booth kurang responsif waktu tamu kesulitan foto,keluhan
+saya kecewa hasil cetaknya miring semua framenya,keluhan
+uang sudah kepotong di QRIS tapi cetak gagal keluar,keluhan
+bisa minta cetak ulang karena hasilnya ngeblur?,keluhan
+lampu flash boothnya mati sebelah pas sesi foto,keluhan
+file GIF di galeri online gak bisa diputar,keluhan
+komplain nih kak hasil print warnanya pudar banget,keluhan
+aplikasi di layar booth tiba-tiba ketutup sendiri,keluhan
+kenapa hasil fotonya gak muncul di halaman galeri?,keluhan
+staf di lokasi salah ngasih hitungan lembar cetak ke tamu,keluhan
+saya mau ajukan refund karena booth tidak berfungsi,keluhan
+tolong bantuannya kak mesin cetak error dari tadi,keluhan
+halo min selamat pagi,lainnya
+hai kak mau tanya-tanya dulu boleh?,lainnya
+terima kasih infonya sangat membantu,lainnya
+bisa buatkan kode python untuk sorting data?,lainnya
+siapa presiden indonesia saat ini?,lainnya
+cuaca jakarta hari ini cerah atau hujan ya?,lainnya
+tolong kerjakan soal matematika integral ini dong,lainnya
+rekomendasi film bagus di bioskop minggu ini apa?,lainnya
+alamat kantor pusat SWF di daerah mana ya?,lainnya
+jam operasional admin whatsapp sampai jam berapa?,lainnya
+bisa bantu buatkan resep nasi goreng spesial?,lainnya
+apa pendapat kamu tentang pemilu dan politik?,lainnya
+tolong terjemahkan kalimat ini ke bahasa jepang,lainnya
+kamu ini AI buatan siapa sih?,lainnya
+apakah SWF buka lowongan kerja part-time crew?,lainnya
+cara install windows 11 di laptop gimana?,lainnya
+info jadwal pertandingan bola malam ini dong,lainnya
+oke siap makasih banyak ya kak,lainnya
+selamat malam kak admin,lainnya
+mau ngobrol santai aja boleh gak?,lainnya
+jelaskan teori relativitas einstein secara singkat,lainnya
+bagaimana cara investasi saham untuk pemula?,lainnya
+kontak instagram dan whatsapp resmi SWF apa?,lainnya
+area layanan SWF mencakup kota mana saja?,lainnya
+boleh minta portofolio hasil acara SWF sebelumnya?,lainnya
+apa perbedaan format 2x6 dan 4R di photobooth?,tanya_format
+satu lembar kertas foto bisa dicetak jadi 2 strip ya?,tanya_format
+hasil cetak foto strip ukurannya berapa senti?,tanya_format
+softcopy video boomerang atau gif langsung masuk ke QR?,tanya_format
+bisa pilih layout 3 pose vertikal untuk 1 strip?,tanya_format
+kalau cetak tambahan 1 lembar 4R bayar berapa?,tanya_harga
+harga sewa booth 2 jam untuk ulang tahun berapa?,tanya_harga
+biaya add-on guest book dan spidol metalik berapa ya?,tanya_harga
+kalau pesan paket 3 jam dapat berapa strip dan harganya brp?,tanya_harga
+estimasi biaya extra hour 1 jam berapa rupiah?,tanya_harga
+pembayaran di lokasi bisa scan QRIS semua e-wallet?,pembayaran
+apakah DP bisa ditransfer lewat BCA atau Mandiri?,pembayaran
+kalau bayar pakai QRIS statis harus tunjukkan bukti ke kru?,pembayaran
+pelunasan biaya sewa maksimal H-berapa sebelum acara?,pembayaran
+bisa minta kwitansi atau nota pembayaran resmi?,pembayaran
+hasil cetakan foto saya warnanya bergaris dan pudar,keluhan
+kertas printer di booth macet gak keluar-keluar,keluhan
+kode QR di layar gak bisa discan buat unduh foto,keluhan
+foto kami kepotong pinggirnya waktu dicetak,keluhan
+tolong panggilkan kru soalnya layar booth error,keluhan
+bagaimana cara membuat kue bolu kukus yang lembut?,lainnya
+tolong jelaskan sejarah kemerdekaan indonesia,lainnya
+siapa pemenang piala dunia tahun lalu?,lainnya
+rekomendasi laptop murah untuk mahasiswa teknik,lainnya
+apa arti mimpi melihat gunung menurut primbon?,lainnya
