@@ -38,7 +38,7 @@ import type { CmsTabId } from "@/components/admin/SiteCmsPanels";
 export type GuidelineTargetTab = "cloud" | CmsTabId;
 
 interface AdminGuidelinePanelProps {
-  onNavigate: (tab: GuidelineTargetTab) => void;
+  onNavigate?: (tab: GuidelineTargetTab) => void;
 }
 
 interface VisualStep {
@@ -762,7 +762,7 @@ export default function AdminGuidelinePanel({
                   </div>
                 </div>
 
-                {section.targetTab ? (
+                {section.targetTab && onNavigate ? (
                   <button
                     type="button"
                     onClick={() => onNavigate(section.targetTab!)}
