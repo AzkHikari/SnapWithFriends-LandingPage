@@ -6,22 +6,30 @@ import Image from "next/image";
 import {
   ArrowLeft,
   CalendarPlus,
+  Camera,
   Check,
+  Cloud,
   Copy,
   ExternalLink,
   Eye,
   EyeOff,
+  Images,
+  LayoutTemplate,
   LogOut,
+  MessageSquareQuote,
+  Phone,
   Printer,
   RefreshCw,
   Search,
   Sparkles,
+  Tag,
   Trash2,
 } from "lucide-react";
 import type {
   AdminGalleryOverview,
   AdminSessionSummary,
 } from "@/lib/admin-blob";
+import SiteCmsPanels, { type CmsTabId } from "@/components/admin/SiteCmsPanels";
 
 interface AdminGalleryClientProps {
   initialAuthenticated: boolean;
@@ -29,6 +37,27 @@ interface AdminGalleryClientProps {
 }
 
 type StatusFilter = "all" | "active" | "expired";
+type AdminNavTab = "cloud" | CmsTabId;
+
+const SIDEBAR_ITEMS: {
+  id: AdminNavTab;
+  label: string;
+  group: "cloud" | "cms";
+  icon: typeof Cloud;
+}[] = [
+  { id: "cloud", label: "Galeri Cloud", group: "cloud", icon: Cloud },
+  { id: "hero", label: "Hero & Strip", group: "cms", icon: LayoutTemplate },
+  { id: "frames", label: "Koleksi Frame", group: "cms", icon: Images },
+  { id: "pricelist", label: "Pricelist", group: "cms", icon: Tag },
+  { id: "gallery", label: "Galeri Landing", group: "cms", icon: Camera },
+  {
+    id: "testimonials",
+    label: "Testimoni & FAQ",
+    group: "cms",
+    icon: MessageSquareQuote,
+  },
+  { id: "contact", label: "Kontak & Brand", group: "cms", icon: Phone },
+];
 
 function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 MB";
@@ -62,12 +91,17 @@ export default function AdminGalleryClient({
   const [busyCode, setBusyCode] = useState<string | null>(null);
   const [cleaningUp, setCleaningUp] = useState(false);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<AdminNavTab>("cloud");
 
   const notify = useCallback((msg: string) => {
     setToast(msg);
     window.setTimeout(() => {
       setToast((prev) => (prev === msg ? "" : prev));
     }, 2600);
+  }, []);
+
+  const handleUnauthorized = useCallback(() => {
+    setAuthenticated(false);
   }, []);
 
   const loadSessions = useCallback(async () => {
@@ -457,10 +491,10 @@ export default function AdminGalleryClient({
   }
 
   return (
-    <div className="min-h-screen bg-[#070709] text-[#F4F4F5]">
+    <div className="flex min-h-screen flex-col bg-[#070709] text-[#F4F4F5]">
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#070709]/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+        <div className="flex w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <Link href="/" className="relative h-8 w-24 shrink-0">
               <Image
@@ -503,16 +537,104 @@ export default function AdminGalleryClient({
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-7 sm:px-6 sm:py-10">
-        {/* Mobile toast */}
-        {toast && (
-          <div className="flex items-center gap-2 rounded-xl bg-[#F4F4F5] px-3.5 py-2.5 text-xs font-semibold text-[#070709] sm:hidden">
-            <Check className="h-3.5 w-3.5 shrink-0" />
-            {toast}
-          </div>
-        )}
+      {/* Mobile Horizontal Sidebar Tabs */}
+      <nav
+        aria-label="Navigasi Admin Mobile"
+        className="flex gap-1.5 overflow-x-auto border-b border-white/10 bg-[#070709] px-4 py-2.5 lg:hidden"
+      >
+        {SIDEBAR_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const active = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setActiveTab(item.id)}
+              className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs transition cursor-pointer ${
+                active
+                  ? "bg-[#F4F4F5] font-semibold text-[#070709]"
+                  : "border border-white/10 bg-[#0D0D11] font-medium text-zinc-400 hover:text-white"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
 
-        {/* Title & Global Actions */}
+      {/* Desktop App-style Split Layout: Left Sidebar + Main Content */}
+      <div className="flex flex-1">
+        <aside
+          aria-label="Navigasi Admin"
+          className="hidden w-60 shrink-0 flex-col border-r border-white/10 bg-[#070709] px-3 py-5 lg:flex"
+        >
+          <div className="sticky top-[76px] space-y-1">
+            {SIDEBAR_ITEMS.filter((i) => i.group === "cloud").map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`flex h-10 w-full items-center gap-3 rounded-xl px-3.5 text-left text-[13px] transition cursor-pointer ${
+                    active
+                      ? "bg-[#F4F4F5] font-semibold text-[#070709]"
+                      : "font-medium text-zinc-400 hover:bg-white/[0.04] hover:text-white"
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+
+            <div className="px-3.5 pb-1.5 pt-5 text-[10px] font-medium uppercase tracking-[0.2em] text-zinc-500">
+              Konten Website
+            </div>
+
+            {SIDEBAR_ITEMS.filter((i) => i.group === "cms").map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`flex h-10 w-full items-center gap-3 rounded-xl px-3.5 text-left text-[13px] transition cursor-pointer ${
+                    active
+                      ? "bg-[#F4F4F5] font-semibold text-[#070709]"
+                      : "font-medium text-zinc-400 hover:bg-white/[0.04] hover:text-white"
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+
+        <main className="min-w-0 flex-1">
+          <div className="mx-auto max-w-5xl space-y-6 px-4 py-7 sm:px-6 sm:py-10">
+            {/* Mobile toast */}
+            {toast && (
+              <div className="flex items-center gap-2 rounded-xl bg-[#F4F4F5] px-3.5 py-2.5 text-xs font-semibold text-[#070709] sm:hidden">
+                <Check className="h-3.5 w-3.5 shrink-0" />
+                {toast}
+              </div>
+            )}
+
+            {activeTab !== "cloud" ? (
+              <SiteCmsPanels
+                activeTab={activeTab}
+                onNotify={notify}
+                onUnauthorized={handleUnauthorized}
+              />
+            ) : (
+              <>
+                {/* Title & Global Actions */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h1 className="font-serif text-3xl font-normal tracking-tight text-white">
@@ -860,7 +982,11 @@ export default function AdminGalleryClient({
             })}
           </div>
         )}
-      </main>
+              </>
+            )}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

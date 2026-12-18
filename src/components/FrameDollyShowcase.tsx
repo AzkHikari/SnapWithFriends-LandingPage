@@ -13,6 +13,7 @@ import {
 import { FRAME_SHOWCASE, type FrameShowcaseItem } from "@/config/swf-data";
 
 interface FrameDollyShowcaseProps {
+  frames?: FrameShowcaseItem[];
   selectedFrameId: string | null;
   onSelectFrame: (frame: FrameShowcaseItem) => void;
 }
@@ -56,25 +57,88 @@ function dur(ms: number): number {
 }
 
 export default function FrameDollyShowcase({
+  frames = FRAME_SHOWCASE,
   selectedFrameId,
   onSelectFrame,
 }: FrameDollyShowcaseProps) {
+  const safeFrames = frames.length > 0 ? frames : FRAME_SHOWCASE;
+  const isScrollableShelf = safeFrames.length > 5;
+
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [panelVisible, setPanelVisible] = useState(false);
   const [justPickedId, setJustPickedId] = useState<string | null>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const camRef = useRef<HTMLDivElement>(null);
+  const shelfRef = useRef<HTMLDivElement>(null);
   const nicheRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const camAnimRef = useRef<Animation | null>(null);
   const camTransformRef = useRef<string>(IDENT);
   const timersRef = useRef<number[]>([]);
   const activeIndexRef = useRef<number | null>(null);
+  const dragStateRef = useRef({
+    down: false,
+    startX: 0,
+    startScroll: 0,
+    moved: false,
+  });
 
   useEffect(() => {
     activeIndexRef.current = activeIndex;
   }, [activeIndex]);
+
+  const updateScrollIndicators = useCallback(() => {
+    const shelf = shelfRef.current;
+    if (!shelf || !isScrollableShelf) {
+      setCanScrollLeft(false);
+      setCanScrollRight(false);
+      return;
+    }
+    setCanScrollLeft(shelf.scrollLeft > 8);
+    setCanScrollRight(
+      shelf.scrollLeft + shelf.clientWidth < shelf.scrollWidth - 8
+    );
+  }, [isScrollableShelf]);
+
+  useEffect(() => {
+    updateScrollIndicators();
+    window.addEventListener("resize", updateScrollIndicators);
+    return () => window.removeEventListener("resize", updateScrollIndicators);
+  }, [updateScrollIndicators, safeFrames.length]);
+
+  const scrollShelfBy = useCallback((deltaX: number) => {
+    const shelf = shelfRef.current;
+    if (!shelf) return;
+    shelf.scrollBy({ left: deltaX, behavior: "smooth" });
+  }, []);
+
+  const ensureNicheInShelfView = useCallback((idx: number) => {
+    const shelf = shelfRef.current;
+    const niche = nicheRefs.current[idx];
+    if (!shelf || !niche || shelf.scrollWidth <= shelf.clientWidth + 4) return;
+
+    const cardEl = niche.parentElement;
+    if (!cardEl) return;
+    const itemLeft = cardEl.offsetLeft;
+    const itemRight = itemLeft + cardEl.offsetWidth;
+    const viewLeft = shelf.scrollLeft + 16;
+    const viewRight = shelf.scrollLeft + shelf.clientWidth - 16;
+
+    if (itemLeft < viewLeft || itemRight > viewRight) {
+      const targetLeft = Math.max(
+        0,
+        Math.min(
+          shelf.scrollWidth - shelf.clientWidth,
+          itemLeft - (shelf.clientWidth - cardEl.offsetWidth) / 2
+        )
+      );
+      shelf.scrollLeft = targetLeft;
+    }
+  }, []);
 
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -103,14 +167,19 @@ export default function FrameDollyShowcase({
     const stageRect = stage.getBoundingClientRect();
     const isMobile = stageRect.width < 768;
 
-    // Measure untransformed niche geometry relative to camera container
+    // Measure untransformed niche geometry relative to camera container (accounting for horizontal shelf scroll)
     let el: HTMLElement | null = niche;
     let ox = 0;
     let oy = 0;
     while (el && el !== cam) {
       ox += el.offsetLeft;
       oy += el.offsetTop;
-      el = el.offsetParent as HTMLElement | null;
+      const parent = el.offsetParent as HTMLElement | null;
+      if (parent && parent !== cam) {
+        ox -= parent.scrollLeft;
+        oy -= parent.scrollTop;
+      }
+      el = parent;
     }
 
     const nw = niche.offsetWidth;
@@ -235,6 +304,8 @@ export default function FrameDollyShowcase({
     (idx: number) => {
       clearTimers();
       setHoveredIndex(null);
+      ensureNicheInShelfView(idx);
+      updateScrollIndicators();
       setActiveIndex(idx);
       setPanelVisible(false);
 
@@ -244,7 +315,15 @@ export default function FrameDollyShowcase({
 
       schedule(() => setPanelVisible(true), dur(660));
     },
-    [animateCamera, animateNiches, clearTimers, computeDolly, schedule]
+    [
+      animateCamera,
+      animateNiches,
+      clearTimers,
+      computeDolly,
+      ensureNicheInShelfView,
+      schedule,
+      updateScrollIndicators,
+    ]
   );
 
   const closeNiche = useCallback(() => {
@@ -276,14 +355,15 @@ export default function FrameDollyShowcase({
   const stepNiche = useCallback(
     (dir: number) => {
       const curIdx = activeIndexRef.current;
-      if (curIdx === null) return;
+      if (curIdx === null || safeFrames.length === 0) return;
 
       clearTimers();
-      const next =
-        (curIdx + dir + FRAME_SHOWCASE.length) % FRAME_SHOWCASE.length;
+      const next = (curIdx + dir + safeFrames.length) % safeFrames.length;
       setPanelVisible(false);
 
       schedule(() => {
+        ensureNicheInShelfView(next);
+        updateScrollIndicators();
         setActiveIndex(next);
         const targetTransform = computeDolly(next);
         animateNiches("pan", next);
@@ -292,7 +372,16 @@ export default function FrameDollyShowcase({
         schedule(() => setPanelVisible(true), dur(600));
       }, dur(160));
     },
-    [animateCamera, animateNiches, clearTimers, computeDolly, schedule]
+    [
+      animateCamera,
+      animateNiches,
+      clearTimers,
+      computeDolly,
+      ensureNicheInShelfView,
+      safeFrames.length,
+      schedule,
+      updateScrollIndicators,
+    ]
   );
 
   // Recalculate camera smoothly on viewport resize while zoomed
@@ -325,10 +414,46 @@ export default function FrameDollyShowcase({
   }, [activeIndex, closeNiche, stepNiche]);
 
   const activeItem =
-    activeIndex !== null ? FRAME_SHOWCASE[activeIndex] : null;
+    activeIndex !== null ? safeFrames[activeIndex] ?? null : null;
   const hoveredItem =
-    hoveredIndex !== null ? FRAME_SHOWCASE[hoveredIndex] : null;
+    hoveredIndex !== null ? safeFrames[hoveredIndex] ?? null : null;
   const isZoomed = activeIndex !== null;
+
+  function handleShelfMouseDown(e: React.MouseEvent<HTMLDivElement>) {
+    if (!isScrollableShelf || isZoomed || e.button !== 0) return;
+    const shelf = shelfRef.current;
+    if (!shelf) return;
+    dragStateRef.current = {
+      down: true,
+      startX: e.clientX,
+      startScroll: shelf.scrollLeft,
+      moved: false,
+    };
+  }
+
+  function handleShelfMouseMove(e: React.MouseEvent<HTMLDivElement>) {
+    if (!dragStateRef.current.down) return;
+    const shelf = shelfRef.current;
+    if (!shelf) return;
+    const dx = e.clientX - dragStateRef.current.startX;
+    if (Math.abs(dx) > 6) {
+      dragStateRef.current.moved = true;
+      setIsDragging(true);
+    }
+    if (dragStateRef.current.moved) {
+      e.preventDefault();
+      shelf.scrollLeft = dragStateRef.current.startScroll - dx;
+    }
+  }
+
+  function handleShelfMouseUp() {
+    if (!dragStateRef.current.down) return;
+    dragStateRef.current.down = false;
+    setIsDragging(false);
+    window.setTimeout(() => {
+      dragStateRef.current.moved = false;
+    }, 60);
+  }
 
   function launchFlyToBooking(item: FrameShowcaseItem) {
     const curIdx = activeIndexRef.current;
@@ -554,11 +679,29 @@ export default function FrameDollyShowcase({
           <div
             ref={camRef}
             style={{ transformOrigin: "0 0" }}
-            className="relative flex h-full w-full items-start justify-center px-3 pb-36 pt-5 will-change-transform sm:px-8 sm:pt-9 md:pt-10"
+            className={`relative flex h-full w-full items-start justify-center pb-36 will-change-transform ${
+              isScrollableShelf
+                ? "px-0 pt-4 sm:pt-7 md:pt-8"
+                : "px-3 pt-5 sm:px-8 sm:pt-9 md:pt-10"
+            }`}
           >
-            {/* Shelf Grid: 2-over-3 on phone (Puffle phone wall), 5-across recessed museum alcoves on md+ desktop */}
-            <div className="flex w-full max-w-5xl flex-wrap items-start justify-center gap-x-2.5 gap-y-3 sm:gap-x-3 sm:gap-y-4 md:grid md:grid-cols-5 md:gap-4 lg:gap-5">
-              {FRAME_SHOWCASE.map((item, idx) => {
+            {/* Shelf Grid: classic 5-across centered when <= 5; smooth single horizontal swipe/drag rail when > 5 */}
+            <div
+              ref={shelfRef}
+              onScroll={updateScrollIndicators}
+              onMouseDown={handleShelfMouseDown}
+              onMouseMove={handleShelfMouseMove}
+              onMouseUp={handleShelfMouseUp}
+              onMouseLeave={handleShelfMouseUp}
+              className={
+                isScrollableShelf
+                  ? `relative flex w-full flex-nowrap items-start gap-4 overflow-x-auto px-5 pb-6 pt-3 select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 sm:px-10 ${
+                      isDragging ? "cursor-grabbing" : "cursor-grab"
+                    }`
+                  : "relative flex w-full max-w-5xl flex-wrap items-start justify-center gap-x-2.5 gap-y-3 sm:gap-x-3 sm:gap-y-4 md:grid md:grid-cols-5 md:gap-4 lg:gap-5"
+              }
+            >
+              {safeFrames.map((item, idx) => {
                 const isActive = activeIndex === idx;
                 const isOtherZoomed = isZoomed && !isActive;
                 const isHovered = !isZoomed && hoveredIndex === idx;
@@ -566,14 +709,15 @@ export default function FrameDollyShowcase({
                   !isZoomed && hoveredIndex !== null && hoveredIndex !== idx;
                 const isSelectedForBooking = selectedFrameId === item.id;
 
-                // On mobile: first 2 tiles ~37% width, next 3 tiles ~27% width (Puffle 2-over-3 rhythm)
-                const mobileWidthClass =
-                  idx < 2 ? "w-[37%] sm:w-[30%]" : "w-[27%] sm:w-[24%]";
+                // On mobile <=5: Puffle 2-over-3 rhythm; when >5: uniform swipeable cards in one continuous row
+                const slotWidthClass = isScrollableShelf
+                  ? "w-[152px] shrink-0 sm:w-[172px] md:w-[186px] lg:w-[196px]"
+                  : `${idx < 2 ? "w-[37%] sm:w-[30%]" : "w-[27%] sm:w-[24%]"} md:w-full`;
 
                 return (
                   <div
                     key={item.id}
-                    className={`relative flex flex-col items-center ${mobileWidthClass} md:w-full`}
+                    className={`relative flex flex-col items-center ${slotWidthClass}`}
                   >
                     {/* Backlit silver halo behind recessed alcove on hover / zoom */}
                     <div
@@ -589,7 +733,10 @@ export default function FrameDollyShowcase({
                         nicheRefs.current[idx] = el;
                       }}
                       type="button"
-                      onClick={() => openNiche(idx)}
+                      onClick={() => {
+                        if (dragStateRef.current.moved) return;
+                        openNiche(idx);
+                      }}
                       onMouseEnter={() => setHoveredIndex(idx)}
                       onMouseLeave={() =>
                         setHoveredIndex((prev) => (prev === idx ? null : prev))
@@ -713,6 +860,44 @@ export default function FrameDollyShowcase({
             </div>
           </div>
 
+          {/* Side Edge Fades + Subtle Scroll Arrows when > 5 frames (hidden when zoomed) */}
+          {isScrollableShelf && !isZoomed && (
+            <>
+              {canScrollLeft && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-[#08080A] via-[#08080A]/75 to-transparent sm:w-20"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => scrollShelfBy(-400)}
+                    aria-label="Geser frame ke kiri"
+                    className="absolute left-3 top-[38%] z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#0B0B10]/85 text-white shadow-xl backdrop-blur-md transition hover:border-white/50 hover:bg-white hover:text-[#070709] cursor-pointer sm:left-4"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                </>
+              )}
+              {canScrollRight && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-[#08080A] via-[#08080A]/75 to-transparent sm:w-20"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => scrollShelfBy(400)}
+                    aria-label="Geser frame ke kanan"
+                    className="absolute right-3 top-[38%] z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#0B0B10]/85 text-white shadow-xl backdrop-blur-md transition hover:border-white/50 hover:bg-white hover:text-[#070709] cursor-pointer sm:right-4"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </>
+              )}
+            </>
+          )}
+
           {/* Grand Puffle-style Bottom Editorial Display Plaque (fades out cleanly on zoom) */}
           <div
             className={`pointer-events-none absolute inset-x-0 bottom-6 z-10 flex flex-col items-center px-4 text-center transition-all duration-500 sm:bottom-11 sm:px-5 md:bottom-12 ${
@@ -747,23 +932,23 @@ export default function FrameDollyShowcase({
               ) : (
                 <>
                   <span className="sm:hidden">
-                    5 Layout · Custom Tema · Tap Frame
+                    {safeFrames.length} Layout · {isScrollableShelf ? "Geser & Tap Frame" : "Custom Tema · Tap Frame"}
                   </span>
                   <span className="hidden sm:inline">
-                    5 Layout Pilihan · Custom Tema Acara · Klik Frame untuk Detail
+                    {safeFrames.length} Layout Pilihan · {isScrollableShelf ? "Geser Rak & Klik Frame untuk Detail" : "Custom Tema Acara · Klik Frame untuk Detail"}
                   </span>
                 </>
               )}
             </p>
 
-            {/* Minimalist 5-bar gallery index indicators (clickable to zoom) */}
+            {/* Minimalist gallery index indicators (clickable to zoom) */}
             <div
-              className={`mt-3.5 flex items-center justify-center gap-1.5 ${
+              className={`mt-3.5 flex max-w-md flex-wrap items-center justify-center gap-1.5 ${
                 isZoomed ? "pointer-events-none" : "pointer-events-auto"
               }`}
               aria-label="Pilih cepat koleksi frame"
             >
-              {FRAME_SHOWCASE.map((item, idx) => {
+              {safeFrames.map((item, idx) => {
                 const isBarHovered = hoveredIndex === idx;
                 const isBarSelected = selectedFrameId === item.id;
                 return (
@@ -955,7 +1140,8 @@ export default function FrameDollyShowcase({
                       <ChevronLeft className="h-3.5 w-3.5" />
                     </button>
                     <span className="min-w-[44px] text-center font-mono text-zinc-400">
-                      0{(activeIndex ?? 0) + 1} / 0{FRAME_SHOWCASE.length}
+                      {String((activeIndex ?? 0) + 1).padStart(2, "0")} /{" "}
+                      {String(safeFrames.length).padStart(2, "0")}
                     </span>
                     <button
                       type="button"

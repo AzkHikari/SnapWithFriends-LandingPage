@@ -6,7 +6,10 @@ import { MessageCircle, X, Send, Sparkles, ExternalLink } from "lucide-react";
 import {
   QUICK_REPLY_CHIPS,
   CHATBOT_FALLBACK_MESSAGE,
+  SWF_CONTACT,
+  WHATSAPP_DEFAULT_GREETING,
   buildWhatsappChatUrl,
+  type SwfContactConfig,
 } from "@/config/swf-data";
 
 interface ChatMessage {
@@ -20,6 +23,8 @@ interface ChatMessage {
 interface ChatbotWidgetProps {
   open: boolean;
   onToggle: (next: boolean) => void;
+  contact?: SwfContactConfig;
+  whatsappGreeting?: string;
 }
 
 const INITIAL_MESSAGE: ChatMessage = {
@@ -29,7 +34,12 @@ const INITIAL_MESSAGE: ChatMessage = {
     "Halo Kak! Selamat datang di Snap With Friends. Mau tanya soal paket 4,5 jam (300 strip), kebutuhan listrik/tempat, atau custom frame? Pilih pertanyaan cepat di bawah atau langsung ketik ya!",
 };
 
-export default function ChatbotWidget({ open, onToggle }: ChatbotWidgetProps) {
+export default function ChatbotWidget({
+  open,
+  onToggle,
+  contact = SWF_CONTACT,
+  whatsappGreeting = WHATSAPP_DEFAULT_GREETING,
+}: ChatbotWidgetProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -168,7 +178,10 @@ export default function ChatbotWidget({ open, onToggle }: ChatbotWidgetProps) {
                   </div>
                   {msg.showWhatsappCta && msg.role === "assistant" && (
                     <a
-                      href={buildWhatsappChatUrl()}
+                      href={buildWhatsappChatUrl(
+                        whatsappGreeting,
+                        contact.whatsappUrl
+                      )}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/[0.08] px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-white hover:text-[#070709]"

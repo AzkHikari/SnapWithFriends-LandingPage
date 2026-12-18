@@ -19,30 +19,42 @@ import {
   GALLERY_ITEMS,
   TESTIMONIALS,
   FAQS,
+  type FaqItem,
   type GalleryItem,
+  type TestimonialItem,
 } from "@/config/swf-data";
 
 type GalleryFilter = "all" | "studio" | "strip";
 
-export default function GalleryTestimonialsFaq() {
-  const [openFaqId, setOpenFaqId] = useState<string>(FAQS[0].id);
+interface GalleryTestimonialsFaqProps {
+  galleryItems?: GalleryItem[];
+  testimonials?: TestimonialItem[];
+  faqs?: FaqItem[];
+}
+
+export default function GalleryTestimonialsFaq({
+  galleryItems = GALLERY_ITEMS,
+  testimonials = TESTIMONIALS,
+  faqs = FAQS,
+}: GalleryTestimonialsFaqProps) {
+  const [openFaqId, setOpenFaqId] = useState<string>(faqs[0]?.id ?? "");
   const [filter, setFilter] = useState<GalleryFilter>("all");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [zoomed, setZoomed] = useState(false);
 
   const studioItems = useMemo(
-    () => GALLERY_ITEMS.filter((i) => i.category === "studio"),
-    []
+    () => galleryItems.filter((i) => i.category === "studio"),
+    [galleryItems]
   );
   const stripItems = useMemo(
-    () => GALLERY_ITEMS.filter((i) => i.category === "strip"),
-    []
+    () => galleryItems.filter((i) => i.category === "strip"),
+    [galleryItems]
   );
 
   const visibleItems = useMemo(() => {
     if (filter === "studio") return studioItems;
     if (filter === "strip") return stripItems;
-    return GALLERY_ITEMS;
+    return [...studioItems, ...stripItems];
   }, [filter, studioItems, stripItems]);
 
   const openLightbox = useCallback(
@@ -122,7 +134,7 @@ export default function GalleryTestimonialsFaq() {
             >
               {(
                 [
-                  ["all", "Semua (12)"],
+                  ["all", `Semua (${galleryItems.length})`],
                   ["studio", "Studio Photo"],
                   ["strip", "Photo Strip"],
                 ] as const
@@ -159,8 +171,7 @@ export default function GalleryTestimonialsFaq() {
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
-                {(filter === "all" ? studioItems.slice(0, 2) : studioItems).map(
-                  (item, idx) => (
+                {studioItems.map((item, idx) => (
                     <motion.button
                       key={item.id}
                       type="button"
@@ -276,7 +287,7 @@ export default function GalleryTestimonialsFaq() {
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-            {TESTIMONIALS.map((item, idx) => (
+            {testimonials.map((item, idx) => (
               <motion.blockquote
                 key={item.id}
                 initial={{ opacity: 0, y: 16 }}
@@ -331,7 +342,7 @@ export default function GalleryTestimonialsFaq() {
           </div>
 
           <div className="space-y-3 lg:col-span-8">
-            {FAQS.map((faq) => {
+            {faqs.map((faq) => {
               const isOpen = openFaqId === faq.id;
               return (
                 <div

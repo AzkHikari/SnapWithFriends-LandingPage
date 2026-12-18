@@ -2,13 +2,24 @@
 
 import Image from "next/image";
 import { Instagram, MessageCircle, QrCode, ArrowUpRight } from "lucide-react";
-import { SWF_CONTACT, buildWhatsappChatUrl } from "@/config/swf-data";
+import {
+  SWF_CONTACT,
+  WHATSAPP_DEFAULT_GREETING,
+  buildWhatsappChatUrl,
+  type SwfContactConfig,
+} from "@/config/swf-data";
 
 interface FooterProps {
   onOpenQrModal: () => void;
+  contact?: SwfContactConfig;
+  whatsappGreeting?: string;
 }
 
-export default function Footer({ onOpenQrModal }: FooterProps) {
+export default function Footer({
+  onOpenQrModal,
+  contact = SWF_CONTACT,
+  whatsappGreeting = WHATSAPP_DEFAULT_GREETING,
+}: FooterProps) {
   return (
     <footer className="relative border-t border-white/10 bg-[#050507] pt-12 pb-24 sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -67,23 +78,23 @@ export default function Footer({ onOpenQrModal }: FooterProps) {
             </p>
             <div className="mt-4 flex flex-col gap-3 text-sm">
               <a
-                href={buildWhatsappChatUrl()}
+                href={buildWhatsappChatUrl(whatsappGreeting, contact.whatsappUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2.5 text-zinc-200 transition hover:text-white"
               >
                 <MessageCircle className="h-4 w-4 text-zinc-400" />
-                <span>WhatsApp: {SWF_CONTACT.whatsappDisplay}</span>
+                <span>WhatsApp: {contact.whatsappDisplay}</span>
                 <ArrowUpRight className="h-3.5 w-3.5 text-zinc-500" />
               </a>
               <a
-                href={SWF_CONTACT.instagramUrl}
+                href={contact.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2.5 text-zinc-200 transition hover:text-white"
               >
                 <Instagram className="h-4 w-4 text-zinc-400" />
-                <span>Instagram: {SWF_CONTACT.instagramHandle}</span>
+                <span>Instagram: {contact.instagramHandle}</span>
                 <ArrowUpRight className="h-3.5 w-3.5 text-zinc-500" />
               </a>
               <button
@@ -100,10 +111,10 @@ export default function Footer({ onOpenQrModal }: FooterProps) {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-zinc-500 sm:flex-row">
           <p suppressHydrationWarning>
-            © {new Date().getFullYear()} {SWF_CONTACT.brandName}. All rights
+            © {new Date().getFullYear()} {contact.brandName}. All rights
             reserved.
           </p>
-          <p>{SWF_CONTACT.serviceArea}</p>
+          <p>{contact.serviceArea}</p>
         </div>
       </div>
     </footer>

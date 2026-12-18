@@ -11,8 +11,15 @@ import Footer from "@/components/Footer";
 import QrDownloadModal from "@/components/QrDownloadModal";
 import ChatbotWidget from "@/components/ChatbotWidget";
 import type { FrameShowcaseItem } from "@/config/swf-data";
+import type { SiteConfig } from "@/lib/site-config";
 
-export default function LandingPageClient() {
+interface LandingPageClientProps {
+  siteConfig: SiteConfig;
+}
+
+export default function LandingPageClient({
+  siteConfig,
+}: LandingPageClientProps) {
   const [qrModalOpen, setQrModalOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [selectedFrame, setSelectedFrame] = useState<FrameShowcaseItem | null>(
@@ -32,7 +39,10 @@ export default function LandingPageClient() {
       />
 
       <main>
-        <HeroSection onOpenChat={() => setChatOpen(true)} />
+        <HeroSection
+          onOpenChat={() => setChatOpen(true)}
+          heroStrips={siteConfig.heroStrips}
+        />
 
         {/* Subtle luminous hairline divider */}
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -40,6 +50,7 @@ export default function LandingPageClient() {
         </div>
 
         <FrameDollyShowcase
+          frames={siteConfig.frames}
           selectedFrameId={selectedFrame?.id ?? null}
           onSelectFrame={(frame) => setSelectedFrame(frame)}
         />
@@ -49,6 +60,10 @@ export default function LandingPageClient() {
         </div>
 
         <BookingCalculator
+          eventTypes={siteConfig.eventTypes}
+          packages={siteConfig.packages}
+          addons={siteConfig.addons}
+          contact={siteConfig.contact}
           selectedFrame={selectedFrame}
           onClearFrame={() => setSelectedFrame(null)}
         />
@@ -59,17 +74,30 @@ export default function LandingPageClient() {
           <div className="h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
         </div>
 
-        <GalleryTestimonialsFaq />
+        <GalleryTestimonialsFaq
+          galleryItems={siteConfig.galleryItems}
+          testimonials={siteConfig.testimonials}
+          faqs={siteConfig.faqs}
+        />
       </main>
 
-      <Footer onOpenQrModal={() => setQrModalOpen(true)} />
+      <Footer
+        onOpenQrModal={() => setQrModalOpen(true)}
+        contact={siteConfig.contact}
+        whatsappGreeting={siteConfig.whatsappGreeting}
+      />
 
       <QrDownloadModal
         open={qrModalOpen}
         onClose={() => setQrModalOpen(false)}
       />
 
-      <ChatbotWidget open={chatOpen} onToggle={setChatOpen} />
+      <ChatbotWidget
+        open={chatOpen}
+        onToggle={setChatOpen}
+        contact={siteConfig.contact}
+        whatsappGreeting={siteConfig.whatsappGreeting}
+      />
     </div>
   );
 }

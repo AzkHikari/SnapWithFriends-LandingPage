@@ -15,35 +15,51 @@ import {
   EVENT_TYPES,
   PACKAGES,
   ADDONS,
+  SWF_CONTACT,
   formatRupiah,
   buildWhatsappBookingUrl,
-  type EventType,
+  type AddonOption,
   type FrameShowcaseItem,
+  type PackageOption,
+  type SwfContactConfig,
 } from "@/config/swf-data";
 
 interface BookingCalculatorProps {
+  eventTypes?: string[];
+  packages?: PackageOption[];
+  addons?: AddonOption[];
+  contact?: SwfContactConfig;
   selectedFrame: FrameShowcaseItem | null;
   onClearFrame: () => void;
 }
 
 export default function BookingCalculator({
+  eventTypes = [...EVENT_TYPES],
+  packages = PACKAGES,
+  addons = ADDONS,
+  contact = SWF_CONTACT,
   selectedFrame,
   onClearFrame,
 }: BookingCalculatorProps) {
-  const [eventType, setEventType] = useState<EventType>("Wedding");
-  // Default to the main anchor package: 4,5 Jam Rp 2.000.000 (300 strip)
-  const [packageId, setPackageId] = useState<string>("4-5-jam");
+  const safeEventTypes = eventTypes.length > 0 ? eventTypes : [...EVENT_TYPES];
+  const safePackages = packages.length > 0 ? packages : PACKAGES;
+  const featuredPackage =
+    safePackages.find((p) => p.badge) ?? safePackages[2] ?? safePackages[0];
+
+  const [eventType, setEventType] = useState<string>(safeEventTypes[0]);
+  const [packageId, setPackageId] = useState<string>(featuredPackage.id);
   const [dateAndLocation, setDateAndLocation] = useState<string>("");
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([]);
 
   const selectedPackage = useMemo(
-    () => PACKAGES.find((p) => p.id === packageId) ?? PACKAGES[2],
-    [packageId]
+    () =>
+      safePackages.find((p) => p.id === packageId) ?? featuredPackage,
+    [safePackages, packageId, featuredPackage]
   );
 
   const selectedAddons = useMemo(
-    () => ADDONS.filter((a) => selectedAddonIds.includes(a.id)),
-    [selectedAddonIds]
+    () => addons.filter((a) => selectedAddonIds.includes(a.id)),
+    [addons, selectedAddonIds]
   );
 
   const addonsTotal = useMemo(
@@ -72,6 +88,7 @@ export default function BookingCalculator({
         selectedFrame: selectedFrame
           ? `${selectedFrame.first} ${selectedFrame.second} (${selectedFrame.number})`
           : undefined,
+        whatsappUrl: contact.whatsappUrl,
       }),
     [
       eventType,
@@ -80,6 +97,7 @@ export default function BookingCalculator({
       dateAndLocation,
       totalDisplay,
       selectedFrame,
+      contact.whatsappUrl,
     ]
   );
 
@@ -116,7 +134,11 @@ export default function BookingCalculator({
           <p className="max-w-md text-sm text-zinc-400">
             Paket favorit kami{" "}
             <span className="font-medium text-white">
-              4,5 Jam · Rp 2.000.000 (300 strip)
+              {featuredPackage.label}
+              {featuredPackage.price !== null
+                ? ` · ${formatRupiah(featuredPackage.price)}`
+                : ""}{" "}
+              ({featuredPackage.strips})
             </span>
             , dan tetap fleksibel menyesuaikan skala acaramu.
           </p>
@@ -131,7 +153,7 @@ export default function BookingCalculator({
                 1. Jenis Acara
               </label>
               <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                {EVENT_TYPES.map((type) => {
+                {safeEventTypes.map((type) => {
                   const active = eventType === type;
                   return (
                     <button
@@ -157,7 +179,7 @@ export default function BookingCalculator({
                 2. Durasi Layanan
               </label>
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {PACKAGES.map((pkg) => {
+                {safePackages.map((pkg) => {
                   const active = packageId === pkg.id;
                   return (
                     <button
@@ -200,7 +222,7 @@ export default function BookingCalculator({
                 3. Add-on Opsional
               </label>
               <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {ADDONS.map((addon) => {
+                {addons.map((addon) => {
                   const checked = selectedAddonIds.includes(addon.id);
                   return (
                     <button

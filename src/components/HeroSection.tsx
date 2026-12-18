@@ -4,12 +4,23 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowDownRight, MessageCircle } from "lucide-react";
 import VesperSilkWave from "@/components/VesperSilkWave";
+import {
+  DEFAULT_HERO_STRIPS,
+  type HeroStripItem,
+} from "@/config/swf-data";
 
 interface HeroSectionProps {
   onOpenChat: () => void;
+  heroStrips?: HeroStripItem[];
 }
 
-export default function HeroSection({ onOpenChat }: HeroSectionProps) {
+export default function HeroSection({
+  onOpenChat,
+  heroStrips = DEFAULT_HERO_STRIPS,
+}: HeroSectionProps) {
+  const leftStrip = heroStrips[0] ?? DEFAULT_HERO_STRIPS[0];
+  const centerStrip = heroStrips[1] ?? DEFAULT_HERO_STRIPS[1];
+  const rightStrip = heroStrips[2] ?? DEFAULT_HERO_STRIPS[2];
   return (
     <section
       id="top"
@@ -98,8 +109,8 @@ export default function HeroSection({ onOpenChat }: HeroSectionProps) {
             >
               <div className="relative aspect-[2/3] w-full">
                 <Image
-                  src="/images/strips/photorex_13911_20260911-182613.jpg"
-                  alt="Hasil cetak asli Classic Minimal Snap With Friends"
+                  src={leftStrip.src}
+                  alt={leftStrip.alt}
                   fill
                   sizes="(max-width: 640px) 44vw, 230px"
                   className="object-cover"
@@ -117,8 +128,8 @@ export default function HeroSection({ onOpenChat }: HeroSectionProps) {
             >
               <div className="relative aspect-[2/3] w-full">
                 <Image
-                  src="/images/strips/photorex_13276_20260905-200203.jpg"
-                  alt="Hasil cetak asli 2x6 photo strip Snap With Friends"
+                  src={centerStrip.src}
+                  alt={centerStrip.alt}
                   fill
                   priority
                   sizes="(max-width: 640px) 52vw, 265px"
@@ -137,8 +148,8 @@ export default function HeroSection({ onOpenChat }: HeroSectionProps) {
             >
               <div className="relative aspect-[2/3] w-full">
                 <Image
-                  src="/images/strips/photorex_13328_20260905-202307.jpg"
-                  alt="Hasil cetak asli Playful Strip Snap With Friends"
+                  src={rightStrip.src}
+                  alt={rightStrip.alt}
                   fill
                   sizes="(max-width: 640px) 43vw, 225px"
                   className="object-cover"
