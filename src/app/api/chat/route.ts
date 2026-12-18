@@ -5,6 +5,21 @@ import {
   CHATBOT_FALLBACK_MESSAGE,
   SWF_CONTACT,
 } from "@/config/swf-data";
+import { getAiConfig, parseApiKeys } from "@/lib/ai-config";
+
+let roundRobinCounter = 0;
+
+interface ProviderSlot {
+  provider: "gemini" | "groq";
+  apiKey: string;
+  model: string;
+}
+
+function rotateSlots(slots: ProviderSlot[], offset: number): ProviderSlot[] {
+  if (slots.length <= 1) return slots;
+  const idx = offset % slots.length;
+  return [...slots.slice(idx), ...slots.slice(0, idx)];
+}
 
 export const runtime = "nodejs";
 
@@ -36,12 +51,14 @@ const INTENT_RAG_API_URL =
   process.env.INTENT_RAG_API_URL || "http://127.0.0.1:8000";
 
 async function analyzeWithFastApi(
-  text: string
+  text: string,
+  baseUrl: string
 ): Promise<AnalyzeApiResult | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 3000);
   try {
-    const res = await fetch(`${INTENT_RAG_API_URL}/api/v1/analyze`, {
+    const cleanBase = baseUrl.replace(/\/+$/, "");
+    const res = await fetch(`${cleanBase}/api/v1/analyze`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text, top_k: 3 }),
@@ -157,8 +174,13 @@ export async function POST(req: NextRequest) {
     [...sanitizedMessages].reverse().find((m) => m.role === "user")?.content ??
     "";
 
+  const aiConfig = await getAiConfig();
+
   // 1. Klasifikasi intent & retrieval konteks RAG via FastAPI (graceful if offline)
-  const analyzeResult = await analyzeWithFastApi(latestUserMessage);
+  const analyzeResult = await analyzeWithFastApi(
+    latestUserMessage,
+    aiConfig.intentRagApiUrl || INTENT_RAG_API_URL
+  );
 
   // 2. Jika intent adalah keluhan, teruskan langsung ke operator / WhatsApp
   if (analyzeResult?.escalate_to_operator) {
@@ -187,131 +209,152 @@ export async function POST(req: NextRequest) {
     detectedIntent: analyzeResult?.intent,
   });
 
-  const groqApiKey = process.env.GROQ_API_KEY?.trim();
-  const geminiApiKey = process.env.GEMINI_API_KEY?.trim();
-  const hasGroq = Boolean(
-    groqApiKey && groqApiKey !== "your_groq_api_key_here"
-  );
-  const hasGemini = Boolean(
-    geminiApiKey && geminiApiKey !== "your_gemini_api_key_here"
-  );
+  const geminiKeys = parseApiKeys(aiConfig.geminiApiKey);
+  const groqKeys = parseApiKeys(aiConfig.groqApiKey);
+  const geminiModel = aiConfig.geminiModel || "gemini-2.5-flash";
+  const groqModel = aiConfig.groqModel || "openai/gpt-oss-20b";
 
-  if (!hasGroq && !hasGemini) {
+  const geminiSlots: ProviderSlot[] = geminiKeys.map((apiKey) => ({
+    provider: "gemini",
+    apiKey,
+    model: geminiModel,
+  }));
+  const groqSlots: ProviderSlot[] = groqKeys.map((apiKey) => ({
+    provider: "groq",
+    apiKey,
+    model: groqModel,
+  }));
+
+  const currentOffset = roundRobinCounter++;
+  let candidateSlots: ProviderSlot[] = [];
+
+  if (aiConfig.provider === "gemini") {
+    candidateSlots = rotateSlots(geminiSlots, currentOffset);
+  } else if (aiConfig.provider === "groq") {
+    candidateSlots = rotateSlots(groqSlots, currentOffset);
+  } else if (aiConfig.provider === "round-robin") {
+    const interleaved: ProviderSlot[] = [];
+    const maxLen = Math.max(geminiSlots.length, groqSlots.length);
+    for (let i = 0; i < maxLen; i++) {
+      if (i < geminiSlots.length) interleaved.push(geminiSlots[i]);
+      if (i < groqSlots.length) interleaved.push(groqSlots[i]);
+    }
+    candidateSlots = rotateSlots(interleaved, currentOffset);
+  } else {
+    // "auto": round-robin within Gemini keys first, then fall back to Groq keys
+    candidateSlots = [
+      ...rotateSlots(geminiSlots, currentOffset),
+      ...rotateSlots(groqSlots, currentOffset),
+    ];
+  }
+
+  if (candidateSlots.length === 0) {
     return fallbackResponse(503, "api_key_not_configured");
   }
 
-  try {
-    let rawReply = "";
+  let lastErr: unknown = null;
+  let rawReply = "";
 
-    if (hasGemini && geminiApiKey) {
-      // Format recent multi-turn history compactly for stateless server call
-      const transcript = sanitizedMessages
-        .map((m) =>
-          m.role === "user"
-            ? `Pengunjung: ${m.content}`
-            : `Admin SWF: ${m.content}`
-        )
-        .join("\n");
+  for (const slot of candidateSlots) {
+    try {
+      if (slot.provider === "gemini") {
+        const transcript = sanitizedMessages
+          .map((m) =>
+            m.role === "user"
+              ? `Pengunjung: ${m.content}`
+              : `Admin SWF: ${m.content}`
+          )
+          .join("\n");
 
-      const modelName = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-      const ai = new GoogleGenAI({ apiKey: geminiApiKey });
-
-      const timeoutPromise = new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error("upstream_timeout")), 12000)
-      );
-
-      const interaction = await Promise.race([
-        ai.interactions.create({
-          model: modelName,
-          system_instruction: systemPrompt,
-          input: `${transcript}\nAdmin SWF:`,
-          store: false,
-          generation_config: {
-            max_output_tokens: 380,
-          },
-        }),
-        timeoutPromise,
-      ]);
-
-      rawReply =
-        typeof interaction.output_text === "string"
-          ? interaction.output_text
-          : "";
-    } else if (hasGroq && groqApiKey) {
-      const groqModel = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 12000);
-      try {
-        const groqRes = await fetch(
-          "https://api.groq.com/openai/v1/chat/completions",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${groqApiKey}`,
-            },
-            body: JSON.stringify({
-              model: groqModel,
-              messages: [
-                { role: "system", content: systemPrompt },
-                ...sanitizedMessages.map((m) => ({
-                  role: m.role,
-                  content: m.content,
-                })),
-              ],
-              max_tokens: 380,
-              temperature: 0.4,
-            }),
-            signal: controller.signal,
-          }
+        const ai = new GoogleGenAI({ apiKey: slot.apiKey });
+        const timeoutPromise = new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("upstream_timeout")), 12000)
         );
 
-        if (!groqRes.ok) {
-          const errText = await groqRes.text().catch(() => "");
-          console.error(
-            `[/api/chat] Groq HTTP ${groqRes.status}:`,
-            errText.slice(0, 400)
+        const interaction = await Promise.race([
+          ai.interactions.create({
+            model: slot.model,
+            system_instruction: systemPrompt,
+            input: `${transcript}\nAdmin SWF:`,
+            store: false,
+            generation_config: {
+              max_output_tokens: 380,
+            },
+          }),
+          timeoutPromise,
+        ]);
+
+        rawReply =
+          typeof interaction.output_text === "string"
+            ? interaction.output_text
+            : "";
+      } else {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
+        try {
+          const groqRes = await fetch(
+            "https://api.groq.com/openai/v1/chat/completions",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${slot.apiKey}`,
+              },
+              body: JSON.stringify({
+                model: slot.model,
+                messages: [
+                  { role: "system", content: systemPrompt },
+                  ...sanitizedMessages.map((m) => ({
+                    role: m.role,
+                    content: m.content,
+                  })),
+                ],
+                max_tokens: 380,
+                temperature: 0.4,
+              }),
+              signal: controller.signal,
+            }
           );
-          const errObj = new Error("groq_upstream_error") as Error & {
-            status?: number;
+
+          if (!groqRes.ok) {
+            const errText = await groqRes.text().catch(() => "");
+            console.error(
+              `[/api/chat] Groq HTTP ${groqRes.status}:`,
+              errText.slice(0, 400)
+            );
+            const errObj = new Error("groq_upstream_error") as Error & {
+              status?: number;
+            };
+            errObj.status = groqRes.status;
+            throw errObj;
+          }
+
+          const groqJson = (await groqRes.json()) as {
+            choices?: Array<{ message?: { content?: string } }>;
           };
-          errObj.status = groqRes.status;
-          throw errObj;
+          rawReply = groqJson.choices?.[0]?.message?.content ?? "";
+        } finally {
+          clearTimeout(timer);
         }
-
-        const groqJson = (await groqRes.json()) as {
-          choices?: Array<{ message?: { content?: string } }>;
-        };
-        rawReply = groqJson.choices?.[0]?.message?.content ?? "";
-      } finally {
-        clearTimeout(timer);
       }
+
+      if (rawReply.trim().length > 0) {
+        break;
+      }
+    } catch (err: unknown) {
+      lastErr = err;
+      console.error(`[/api/chat] slot (${slot.provider}) failed:`, err);
+      // Continue to next slot in round-robin ring
     }
+  }
 
-    const replyText =
-      rawReply.trim().length > 0 ? rawReply.trim() : CHATBOT_FALLBACK_MESSAGE;
-
-    const isFallback = replyText === CHATBOT_FALLBACK_MESSAGE;
-
-    return NextResponse.json({
-      reply: replyText,
-      fallback: isFallback,
-      intent: analyzeResult?.intent ?? null,
-      confidence: analyzeResult?.confidence ?? null,
-      ragSources: analyzeResult?.contexts.map((c) => c.id) ?? [],
-      showWhatsappCta:
-        isFallback || detectBookingIntent(latestUserMessage, replyText),
-      whatsappUrl: SWF_CONTACT.whatsappUrl,
-      remainingQuota: limit.remaining,
-    });
-  } catch (err: unknown) {
-    console.error("[/api/chat] upstream exception:", err);
+  if (rawReply.trim().length === 0 && lastErr !== null) {
     const status =
-      typeof err === "object" &&
-      err !== null &&
-      "status" in err &&
-      typeof (err as { status?: number }).status === "number"
-        ? (err as { status: number }).status
+      typeof lastErr === "object" &&
+      lastErr !== null &&
+      "status" in lastErr &&
+      typeof (lastErr as { status?: number }).status === "number"
+        ? (lastErr as { status: number }).status
         : 503;
 
     if (status === 429) {
@@ -319,4 +362,21 @@ export async function POST(req: NextRequest) {
     }
     return fallbackResponse(503, "upstream_unavailable");
   }
+
+  const replyText =
+    rawReply.trim().length > 0 ? rawReply.trim() : CHATBOT_FALLBACK_MESSAGE;
+
+  const isFallback = replyText === CHATBOT_FALLBACK_MESSAGE;
+
+  return NextResponse.json({
+    reply: replyText,
+    fallback: isFallback,
+    intent: analyzeResult?.intent ?? null,
+    confidence: analyzeResult?.confidence ?? null,
+    ragSources: analyzeResult?.contexts.map((c) => c.id) ?? [],
+    showWhatsappCta:
+      isFallback || detectBookingIntent(latestUserMessage, replyText),
+    whatsappUrl: SWF_CONTACT.whatsappUrl,
+    remainingQuota: limit.remaining,
+  });
 }
