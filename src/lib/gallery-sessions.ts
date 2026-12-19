@@ -19,10 +19,13 @@ export interface GalleryPhotoAsset {
   label?: string;
 }
 
+export type SessionMode = "self-service" | "event" | "special-event";
+
 export interface GuestGallerySession {
   code: string;
   eventName: string;
   eventDate: string;
+  sessionMode?: SessionMode;
   venue?: string;
   expiresAt?: string;
   createdAtIso?: string;

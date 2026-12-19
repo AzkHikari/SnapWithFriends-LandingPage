@@ -5,6 +5,7 @@ import {
   normalizeSessionCode,
   type GalleryPhotoAsset,
   type GuestGallerySession,
+  type SessionMode,
 } from "@/lib/gallery-sessions";
 
 export const runtime = "nodejs";
@@ -57,10 +58,18 @@ export async function POST(request: Request) {
       code?: string;
       eventName?: string;
       eventDate?: string;
+      sessionMode?: string;
       venue?: string;
       stripLabel?: string;
       expiresAt?: string;
     };
+
+    const sessionMode: SessionMode | undefined =
+      parsed.sessionMode === "self-service" ||
+      parsed.sessionMode === "event" ||
+      parsed.sessionMode === "special-event"
+        ? parsed.sessionMode
+        : undefined;
 
     const code = normalizeSessionCode(parsed.code || "");
     if (!code) {
@@ -139,6 +148,7 @@ export async function POST(request: Request) {
       code,
       eventName: parsed.eventName?.trim() || "Snap With Friends",
       eventDate: parsed.eventDate?.trim() || "",
+      ...(sessionMode ? { sessionMode } : {}),
       venue: parsed.venue?.trim() || "",
       expiresAt: expiry.expiresAt,
       createdAtIso: expiry.createdAtIso,

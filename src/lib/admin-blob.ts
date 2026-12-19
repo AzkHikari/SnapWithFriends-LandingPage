@@ -4,12 +4,14 @@ import {
   getGalleryRetentionDays,
   normalizeSessionCode,
   type GuestGallerySession,
+  type SessionMode,
 } from "./gallery-sessions";
 
 export interface AdminSessionSummary {
   code: string;
   eventName: string;
   eventDate: string;
+  sessionMode?: SessionMode | null;
   venue: string;
   stripUrl: string | null;
   rawCount: number;
@@ -139,6 +141,7 @@ export async function listAllCloudSessions(): Promise<AdminGalleryOverview> {
           code,
           eventName: meta?.eventName || "Snap With Friends",
           eventDate: meta?.eventDate || "",
+          sessionMode: meta?.sessionMode ?? null,
           venue: meta?.venue || "",
           stripUrl: meta?.printStrip?.url || entry.stripUrl || null,
           rawCount: Array.isArray(meta?.rawPhotos)

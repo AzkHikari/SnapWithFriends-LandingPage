@@ -42,6 +42,16 @@ interface AdminGalleryClientProps {
 }
 
 type StatusFilter = "all" | "active" | "expired";
+type ModeFilter = "all" | "self-service" | "event" | "special-event";
+
+function formatSessionModeLabel(
+  mode?: "self-service" | "event" | "special-event" | null
+): string | null {
+  if (mode === "self-service") return "Self-Service";
+  if (mode === "event") return "Event Reguler";
+  if (mode === "special-event") return "Event Khusus";
+  return null;
+}
 type AdminNavTab = "cloud" | "analytics" | "ai" | CmsTabId | "guideline";
 
 const SIDEBAR_ITEMS: {
@@ -96,6 +106,7 @@ export default function AdminGalleryClient({
 
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<StatusFilter>("all");
+  const [modeFilter, setModeFilter] = useState<ModeFilter>("all");
   const [selectedCodes, setSelectedCodes] = useState<string[]>([]);
   const [confirmDeleteCode, setConfirmDeleteCode] = useState<string | null>(
     null
@@ -376,14 +387,17 @@ export default function AdminGalleryClient({
     return list.filter((s) => {
       if (filter === "active" && s.isExpired) return false;
       if (filter === "expired" && !s.isExpired) return false;
+      if (modeFilter !== "all" && s.sessionMode !== modeFilter) return false;
       if (!q) return true;
+      const modeLabel = (formatSessionModeLabel(s.sessionMode) ?? "").toLowerCase();
       return (
         s.code.toLowerCase().includes(q) ||
         s.eventName.toLowerCase().includes(q) ||
-        s.eventDate.toLowerCase().includes(q)
+        s.eventDate.toLowerCase().includes(q) ||
+        modeLabel.includes(q)
       );
     });
-  }, [overview, search, filter]);
+  }, [overview, search, filter, modeFilter]);
 
   const allFilteredSelected =
     filteredSessions.length > 0 &&
@@ -788,6 +802,18 @@ export default function AdminGalleryClient({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={modeFilter}
+              onChange={(e) => setModeFilter(e.target.value as ModeFilter)}
+              aria-label="Filter mode sesi"
+              className="h-10 rounded-xl border border-white/12 bg-[#0D0D11] px-3 text-xs text-zinc-200 outline-none focus:border-white/35 cursor-pointer"
+            >
+              <option value="all">Semua Mode</option>
+              <option value="self-service">Self-Service</option>
+              <option value="event">Event Reguler</option>
+              <option value="special-event">Event Khusus</option>
+            </select>
+
             <div className="inline-flex rounded-xl border border-white/12 bg-[#0D0D11] p-1">
               {(
                 [
@@ -929,6 +955,11 @@ export default function AdminGalleryClient({
                         >
                           {session.isExpired ? "Kadaluarsa" : "Aktif"}
                         </span>
+                        {formatSessionModeLabel(session.sessionMode) && (
+                          <span className="rounded-md border border-white/12 bg-white/[0.05] px-1.5 py-0.5 text-[10px] font-medium text-zinc-300">
+                            {formatSessionModeLabel(session.sessionMode)}
+                          </span>
+                        )}
                         <span className="text-[11px] text-zinc-500">
                           · 1 strip + {session.rawCount} pose (
                           {formatBytes(session.totalBytes)})
