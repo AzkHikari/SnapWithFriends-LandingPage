@@ -80,8 +80,8 @@ const GUIDE_SECTIONS: GuideSection[] = [
         description:
           "Di bagian atas kamu bisa langsung melihat jumlah Sesi Aktif, Total File, dan kapasitas Storage Terpakai (batas 1 GB). Gunakan kolom pencarian atau filter status untuk menemukan sesi tamu dengan cepat.",
         bullets: [
-          "Ketik kode sesi (misal SWF-XXXXX) atau nama event di kolom pencarian.",
-          "Gunakan filter Semua, Aktif, atau Kadaluarsa di sisi kanan.",
+          "Ketik kode sesi (misal SWF-XXXXX), nama event, atau mode sesi di kolom pencarian.",
+          "Gunakan filter status (Semua, Aktif, Kadaluarsa) dan filter mode sesi (Semua Mode, Self-Service, Event Reguler, Event Khusus) untuk memisahkan sesi berbayar dan event.",
           "Klik Muat Ulang untuk menyegarkan daftar sesi terbaru, atau Bersihkan Expired untuk menghapus sesi yang sudah lewat masa simpan.",
         ],
         image: "/images/guideline/cloud-overview.jpg",
@@ -497,45 +497,60 @@ const GUIDE_SECTIONS: GuideSection[] = [
   {
     id: "app-devices",
     category: "app",
-    title: "Kamera (DSLR USB / Webcam) & Printer",
+    title: "Kamera, Printer & Kalibrasi Cetak",
     badge: "Aplikasi Booth · Tab Perangkat",
     icon: Camera,
     summary:
-      "Menghubungkan kamera DSLR langsung lewat USB (Canon, Nikon, Sony) maupun Webcam/Capture Card, serta mengatur tray, ukuran kertas, dan kualitas cetak printer Windows.",
+      "Menghubungkan kamera DSLR USB / Webcam, menyimpan Preset Cepat multi-printer, serta menyetel Tray, Kualitas Cetak, dan Kalibrasi Cetak (Zoom & Offset mm).",
     steps: [
       {
-        title: "Hubungkan Kamera DSLR USB & Atur Printer Windows",
+        title: "Hubungkan Kamera (DSLR USB, Webcam / Capture, atau Hot-Folder)",
         description:
-          "Pilih mode kamera dan printer sebelum acara dimulai, lalu uji langsung menggunakan tombol Tes Jepret dan Test cetak.",
+          "Bagian Kamera dipisahkan dalam kotak tersendiri di bagian atas tab Perangkat. Pilih mode kamera yang dipakai sebelum acara mulai, lalu uji menggunakan tombol Tes Jepret.",
         bullets: [
-          "Mode Kamera: pilih DSLR USB untuk kabel USB langsung (engine digiCamControl sudah terpasang bawaan), Webcam / Capture untuk HDMI capture card, atau Hot-Folder untuk tethering eksternal.",
-          "Pastikan lampu status DSLR USB berwarna hijau (contoh: Terhubung: Canon EOS 1100D). Jika belum terbaca, tutup aplikasi bawaan kamera (seperti Canon EOS Utility), lalu klik Pindai Ulang atau klik tombol Log → Salin Log untuk diagnosa cepat.",
-          "Printer: pilih printer fisik Windows (seperti Canon G6000 / Epson L3210 / L8050), atur Tray Kertas (Rear Tray / Cassette), Ukuran Kertas (4×6), Kualitas Cetak (High), dan klik Setting Driver jika perlu mengatur jenis kertas Photo Paper / Borderless.",
+          "DSLR USB: hubungkan kabel USB langsung (engine digiCamControl sudah terbundel), pilih Shutter Fokus (Autofokus atau Tanpa AF), lalu pastikan lampu status menyala hijau (contoh: Terhubung: Canon EOS 1100D).",
+          "Webcam / Capture Card: cocok untuk kamera via HDMI Capture Card atau webcam USB; Hot-Folder: memantau folder tethering eksternal.",
+          "Jika kamera DSLR belum terbaca, tutup software kamera lain (seperti Canon EOS Utility), klik Pindai Ulang, atau klik tombol Log → Salin Log untuk diagnosa cepat.",
         ],
         image: "/images/guideline/app-devices.jpg",
         imageCaption:
-          "Tab Perangkat: status DSLR USB terhubung (lampu hijau), tombol Tes Jepret & Log, serta pengaturan Tray, Ukuran Kertas, dan Kualitas Printer.",
+          "Tab Perangkat bagian atas: kotak Kamera dengan status DSLR USB hijau, tombol Tes Jepret & Log, serta bagian atas kotak Printer dengan Preset Cepat.",
+      },
+      {
+        title: "Atur Printer, Preset Cepat Multi-Printer & Kalibrasi Cetak",
+        description:
+          "Kotak Printer dan Kalibrasi cetak mengatur profil cetak fisik per mesin. Jika memakai lebih dari satu printer (misal Canon G6070 dan Epson L8050), simpan pengaturannya sebagai Preset Cepat agar cukup 1 klik untuk berpindah mesin.",
+        bullets: [
+          "Preset Cepat: atur printer, tray, kertas, kualitas, dan kalibrasi lalu klik + Simpan Preset. Klik pill preset untuk pindah printer instan, atau klik Update Preset setelah mengubah setelan.",
+          "Printer & Driver: pilih printer Windows, Tray Kertas (Rear Tray / Cassette), Ukuran Kertas (4×6), Kualitas Cetak (Default / Normal / High (Foto)), dan klik Setting Driver jika perlu mengatur jenis kertas Photo Paper / Borderless.",
+          "Kalibrasi cetak: atur Zoom (80–120%), Geser horizontal (±15 mm), dan Geser vertikal (±15 mm) jika hasil cetak bergeser atau terpotong di tepi, lalu klik Test untuk mencetak lembar kalibrasi bergaris bantu.",
+        ],
+        image: "/images/guideline/app-printer-calibration.jpg",
+        imageCaption:
+          "Kotak Printer (pilihan mesin, Tray, Ukuran Kertas, Kualitas High, Setting Driver) dan kotak Kalibrasi cetak (Zoom %, Geser horizontal & vertikal mm).",
       },
     ],
     notes: [
       "Jika memakai kamera DSLR lewat kabel USB, pastikan Canon EOS Utility / EOS Webcam Utility tidak sedang aktif di background karena dapat mengunci koneksi USB kamera.",
+      "Setiap Preset Cepat menyimpan mesin printer, tray, ukuran kertas, kualitas, dan angka kalibrasi (Zoom & Offset X/Y) sekaligus.",
     ],
   },
   {
     id: "app-cloud-local",
     category: "app",
-    title: "Sinkronisasi Cloud & Galeri Lokal",
+    title: "Sinkronisasi Cloud, Analitik & Galeri Lokal",
     badge: "Aplikasi Booth · Cloud & Lokal",
     icon: HardDrive,
     summary:
-      "Menghubungkan Desktop App ke server galeri QR (swfriends.my.id) dengan antrean offline SQLite, serta mengelola seluruh hasil sesi di komputer melalui Galeri Lokal.",
+      "Menghubungkan Desktop App ke galeri QR (swfriends.my.id) dan dashboard Analitik & Data dengan antrean offline SQLite, serta mengelola seluruh arsip sesi di Galeri Lokal.",
     steps: [
       {
-        title: "Hubungkan Cloud Sync & Pantau Antrean Upload",
+        title: "Hubungkan Cloud Sync, Mode Sesi & Sinkronisasi Analitik Otomatis",
         description:
-          "Di tab Cloud & Galeri, aplikasi otomatis mengunggah foto strip, foto pose satuan, dan video Live Photo setiap selesai sesi. Jika internet terputus saat event, antrean disimpan di SQLite lokal dan otomatis terkirim saat koneksi kembali.",
+          "Di tab Cloud & Galeri, aplikasi otomatis mengunggah foto strip, pose satuan, video Live Photo, dan label mode sesi (Self-Service / Event Reguler / Event Khusus) ke Galeri Cloud. Untuk sesi berbayar, voucher, atau tambah cetak (add-on), nominal transaksi otomatis disinkronkan ke tab Analitik & Data di /admin tanpa mencatat sesi event gratis.",
         bullets: [
           "Pastikan Domain Galeri QR (https://www.swfriends.my.id), Backend API Base URL (https://www.swfriends.my.id/api/booth), dan API Key sudah terisi dengan benar.",
+          "Jika koneksi internet terputus saat event, antrean foto maupun catatan transaksi disimpan aman di SQLite lokal dan otomatis terkirim saat internet kembali.",
           "Gunakan tombol Sync Sekarang untuk memicu upload manual atau menyinkronkan status sesi yang sudah dihapus di cloud.",
         ],
         image: "/images/guideline/app-cloud.jpg",

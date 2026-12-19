@@ -7,7 +7,7 @@
 
   <h1>Snap With Friends (SWF)</h1>
   <p>
-    <strong>Editorial Darkroom Landing Page, Pricelist, AI CS Chatbot, Live Cloud QR Gallery &amp; Private Admin Dashboard</strong>
+    <strong>Landing Page, Pricelist, Chatbot Evelyn, Live Cloud QR Gallery, Analitik Bisnis, CMS &amp; Dokumen Guideline</strong>
   </p>
 
   <p>
@@ -19,7 +19,7 @@
     <img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
     <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS v4" />
     <img src="https://img.shields.io/badge/Vercel_Blob-Cloud_Storage-070709?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel Blob" />
-    <img src="https://img.shields.io/badge/Gemini_AI-CS_Chatbot-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Gemini AI" />
+    <img src="https://img.shields.io/badge/Gemini_AI-Chatbot_Evelyn-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Gemini AI" />
   </p>
 
   <p>
@@ -39,17 +39,19 @@
 
 ## Tentang Proyek
 
-**Snap With Friends (SWF)** adalah platform web *end-to-end* untuk layanan photobooth event (wedding, corporate, ulang tahun, pensi, dan acara kampus). Website ini dirancang bukan sekadar *company profile* statis, melainkan ekosistem lengkap yang menghubungkan:
+**Snap With Friends (SWF)** adalah aplikasi web berbasis Next.js untuk operasional photobooth event (wedding, corporate, ulang tahun, pensi, acara kampus, hingga booth self-service). Platform ini menggabungkan beberapa fungsi utama dalam satu aplikasi:
 
-1. **Corong Konversi Klien (*Conversion Funnel*):** Memamerkan kualitas cetakan & frame asli, menyediakan simulasi estimasi paket transparan langsung ke WhatsApp admin, serta dukungan CS AI 24/7.
-2. **Ekosistem Galeri QR Cloud Live (`/g/[kode]`):** Menerima upload foto langsung dari aplikasi desktop photobooth ke **Vercel Blob**, menampilkan halaman unduhan HD *mobile-first* untuk tamu dengan batas retensi otomatis **7 hari (WIB)**.
-3. **Panel Operasional Admin (`/admin`):** Dashboard privat untuk memantau penggunaan storage, mencari/memfilter sesi, **cetak ulang (reprint) 4R borderless** langsung dari browser, memperpanjang masa simpan `+7 hari`, hingga membersihkan file kadaluarsa secara manual maupun otomatis via **Vercel Cron**.
+1. **Landing Page & Booking (`/`):** Menampilkan koleksi frame, galeri hasil cetak, simulasi pricelist langsung ke WhatsApp admin, serta asisten chat **Evelyn**.
+2. **Galeri QR Tamu (`/g/[kode]`):** Menerima upload foto strip, pose satuan, dan video **Live Photo MP4** dari [Desktop Photobooth App](https://github.com/ultra-dot/SnapWithFriends) ke **Vercel Blob** dengan retensi otomatis **7 hari (WIB)**.
+3. **Panel Admin (`/admin`):** Dashboard privat untuk **Galeri Cloud**, **Analitik & Data**, **CMS Landing Page**, pengaturan **Chatbot Evelyn**, dan **Dokumen Guideline**.
+4. **Dokumen Guideline Publik (`/guideline`):** Panduan bergambar yang dapat diakses publik untuk cara pakai CMS website dan aplikasi desktop photobooth.
 
 | Halaman | URL Produksi | Keterangan |
 | :--- | :--- | :--- |
-| **Landing Page** | [`https://www.swfriends.my.id`](https://www.swfriends.my.id) | Hero, Rak Frame Interaktif, Pricelist, Galeri, Testimoni, FAQ & AI CS |
-| **Demo QR Gallery** | [`/g/SWF-13276`](https://www.swfriends.my.id/g/SWF-13276) · [`/g/SWF-13911`](https://www.swfriends.my.id/g/SWF-13911) | Portal unduhan foto tamu (Preview Mode jika belum terhubung ke sesi live) |
-| **Admin Galeri Cloud** | [`/admin`](https://www.swfriends.my.id/admin) | Manajemen sesi Vercel Blob, kuota storage & cetak 4R (terproteksi password) |
+| **Landing Page** | [`https://www.swfriends.my.id`](https://www.swfriends.my.id) | Hero, Rak Frame, Pricelist, Galeri, Testimoni, FAQ & Chatbot Evelyn |
+| **Demo QR Gallery** | [`/g/SWF-13276`](https://www.swfriends.my.id/g/SWF-13276) · [`/g/SWF-13911`](https://www.swfriends.my.id/g/SWF-13911) | Halaman unduhan foto tamu (Preview Mode jika belum terhubung ke sesi live) |
+| **Dokumen Guideline** | [`/guideline`](https://www.swfriends.my.id/guideline) | Panduan visual operasional Galeri Cloud, CMS Landing Page, dan Aplikasi Booth |
+| **Panel Admin** | [`/admin`](https://www.swfriends.my.id/admin) | Galeri Cloud, Analitik & Data, CMS, Chatbot Evelyn & Guideline (terproteksi password) |
 
 ---
 
@@ -62,7 +64,7 @@
   <p>
     <sub>
       <b>Alur Demo (01 → 08):</b>
-      Hero &amp; Vesper Silk Wave → Interactive 5-Frame Shelf → Camera Dolly Zoom → Pricelist &amp; WhatsApp → Galeri Hasil Asli → AI CS Chatbot → Instant QR Guest Gallery (<code>/g/SWF-13276</code>) → Private Admin Cloud Gallery (<code>/admin</code>)
+      Hero &amp; Vesper Silk Wave → Rak 5 Frame → Camera Dolly Zoom → Pricelist &amp; WhatsApp → Galeri Hasil Asli → Chatbot Evelyn → QR Guest Gallery (<code>/g/SWF-13276</code>) → Panel Admin (<code>/admin</code>)
     </sub>
   </p>
 </div>
@@ -71,28 +73,28 @@
 
 ## Fitur Utama
 
-### 1. Landing Page & Konversi Booking (`/`)
-- **Editorial Darkroom Aesthetic:** Tema *Monochrome Darkroom / Silver-Gelatin* (`#070709` & `#F4F4F5`) dengan *film grain* halus, tipografi self-hosted `Newsreader` + `DM Sans`, dan backdrop 2D Canvas **Vesper Silk Wave** yang ringan, *auto-pause* saat di luar viewport, serta mendukung `prefers-reduced-motion`.
-- **Interactive Camera Dolly Frame Shelf (`#frame`):** 5 koleksi layout frame SWF dengan spotlight hover, animasi WAAPI *camera dolly zoom* + *focus-rack blur*, navigasi keyboard (`Esc`, `←`, `→`), dan animasi *flying-orb* yang langsung mengaitkan frame pilihan ke tombol **Booking Sekarang** dan **Pricelist**.
-- **Pricelist (`#pricelist`):** Simulasi harga *real-time* untuk jenis acara, pilihan paket (patokan favorit **`4,5 Jam · Rp 2.000.000 · 300 strip`**), add-on opsional, jadwal/lokasi, dan referensi frame dengan generator link WhatsApp *pre-filled* otomatis.
-- **Alur Pemesanan, Galeri 2-Tier & FAQ (`#alur`, `#galeri`, `#faq`):** Menampilkan hasil asli **Studio Photo (DSLR `3:2`)** dan **Photo Strip (`2:3`)** lengkap dengan filter tab, **Lightbox Full-HD** (Zoom HD + navigasi keyboard), testimoni klien, dan accordion FAQ teknis.
-- **Mobile-First Polish:** Dioptimalkan untuk layar HP (anti auto-zoom input iOS, `dvh` viewport, `safe-area-inset-bottom`, dan backdrop *tap-outside* pada mobile drawer).
+### 1. Landing Page & Booking (`/`)
+- **Tema Darkroom:** Palet gelap (`#070709` & `#F4F4F5`), font self-hosted `Newsreader` + `DM Sans`, dan backdrop 2D Canvas **Vesper Silk Wave** yang pause otomatis saat di luar viewport serta mendukung `prefers-reduced-motion`.
+- **Rak Koleksi Frame (`#frame`):** Katalog layout frame dengan preview interaktif (dukungan scroll horizontal jika lebih dari 5 frame), navigasi keyboard (`Esc`, `←`, `→`), dan keterkaitan langsung ke kalkulator Pricelist.
+- **Pricelist & Estimasi WA (`#pricelist`):** Pemilihan jenis acara, paket durasi (patokan favorit **`4,5 Jam · Rp 2.000.000 · 300 strip`**), add-on opsional, jadwal/lokasi, dan generator pesan WhatsApp terisi otomatis.
+- **Galeri 2-Tier, Testimoni & FAQ (`#galeri`, `#faq`):** Menampilkan hasil asli **Foto Kamera Studio (3:2)** dan **Photo Strip (2:3)** dengan filter tab, Lightbox HD, testimoni klien, dan FAQ teknis.
 
-### 2. Floating AI Customer Service (`POST /api/chat`)
-- **Server-Side Only:** Memanggil `@google/genai` (Interactions API) dari Next.js Route Handler sehingga `GEMINI_API_KEY` tidak pernah terekspos ke browser.
-- **Knowledge Base Sinkron Otomatis:** System prompt dibangun langsung dari [`src/config/swf-data.ts`](./src/config/swf-data.ts) sehingga daftar paket, add-on, dan aturan venue selalu konsisten dengan pricelist.
-- **Proteksi & Graceful Fallback:** Dilengkapi *quick-reply chips*, batasan riwayat percakapan (8 pesan terakhir), *IP rate limiting* (`15 pesan/jam/IP`), timeout 12 detik, serta fallback otomatis ke tombol **Chat Admin via WhatsApp** apabila API key belum diisi atau kuota sedang penuh.
+### 2. Chatbot Evelyn (`POST /api/chat`)
+- **Server-Side AI:** Mendukung **Google Gemini** (`@google/genai`), opsi fallback **Groq** (`GROQ_API_KEY`), serta layanan opsional FastAPI Intent & RAG lokal (`data-science/asisten-cetak/`).
+- **Konfigurasi Dinamis:** Persona, prompt, dan knowledge base dapat diatur dari tab **Chatbot AI** di `/admin` dan otomatis tersinkron dengan pricelist website.
+- **Proteksi & Fallback:** Rate limiting per IP (`15 pesan/jam/IP`), batas riwayat pesan, timeout, quick-reply chips, dan fallback otomatis ke tombol WhatsApp admin jika API key kosong atau penuh.
 
 ### 3. Live Cloud QR Guest Gallery (`/g/[kode]`)
-- **Resolusi Multi-Sumber:** Otomatis mengecek urutan sumber data: **1) Upstream Booth API (`GALLERY_API_BASE_URL`) → 2) Vercel Blob Storage (`BLOB_READ_WRITE_TOKEN`) → 3) Sesi Demo Lokal (`SWF-13276`, `SWF-13911`)**.
-- **Pengalaman Unduh Mobile-First:** Preview Full-HD, unduh satuan maupun **Unduh Semua** (Blob download + fallback tab baru), tombol **Bagikan** (Web Share API / salin tautan), serta dukungan GIF/Boomerang.
-- **Tenggat Retensi 7 Hari (WIB):** Menampilkan info waktu kadaluarsa dalam format bahasa Indonesia WIB (misal: *`Tersedia hingga Jumat, 25 Desember 2026, 01.25 WIB`*) dan halaman *expired* ramah dengan tombol minta arsip ke WhatsApp admin.
+- **Resolusi Multi-Sumber:** Mengecek urutan: **1) Upstream Booth API (`GALLERY_API_BASE_URL`) → 2) Vercel Blob Storage (`BLOB_READ_WRITE_TOKEN`) → 3) Sesi Demo Lokal (`SWF-13276`, `SWF-13911`)**.
+- **Photo Strip, Live Photo MP4 & Pose Satuan:** Menampilkan switcher **`Live | Foto`** untuk sesi yang memiliki video Live Photo MP4 dari Desktop App, unduh satuan maupun **Unduh Semua**, serta tombol **Bagikan** (Web Share API / salin link).
+- **Retensi 7 Hari (WIB):** Menampilkan batas waktu unduhan dalam format WIB dan halaman kedaluwarsa dengan tautan permintaan arsip ke WhatsApp admin.
 
-### 4. Private Admin Cloud Gallery (`/admin`) & Auto-Cleanup Cron
-- **Autentikasi Cookie Aman:** Terproteksi oleh environment variable khusus `SWF_ADMIN_PASSWORD` menggunakan `crypto.timingSafeEqual` dan signed cookie **HMAC-SHA256** (`HttpOnly`, `SameSite=Lax`, masa berlaku 24 jam).
-- **Operasional Lengkap:** Monitoring kuota storage (`1 GB`), jumlah sesi aktif/kadaluarsa, pencarian kode/event, filter status, salin link `/g/[kode]`, **perpanjang masa simpan `+7 Hari`**, hapus satuan & massal, serta pembersihan sesi expired manual.
-- **Cetak Ulang 4R Borderless:** Tombol **Cetak** di setiap sesi membuka dialog print khusus (`@page { size: 4in 6in; margin: 0; }`) melalui hidden `<iframe>` agar operator bisa langsung *reprint* photo strip dari browser tanpa mencetak antarmuka dashboard.
-- **Auto-Cleanup Harian:** Dijalankan otomatis oleh **Vercel Cron** setiap hari pukul **03.00 WIB** (`0 20 * * *` UTC di [`vercel.json`](./vercel.json)) melalui `GET /api/booth/cleanup`.
+### 4. Panel Admin (`/admin`) & Dokumen Guideline (`/guideline`)
+Terproteksi `SWF_ADMIN_PASSWORD` dengan `crypto.timingSafeEqual` dan signed cookie **HMAC-SHA256** (`HttpOnly`, 24 jam):
+- **Galeri Cloud:** Pantau kuota storage (`1 GB`), cari kode sesi/event/mode, **filter status** (`Semua / Aktif / Kadaluarsa`) dan **filter mode sesi** (`Self-Service / Event Reguler / Event Khusus`), salin link QR, **cetak ulang 4R borderless** langsung dari browser, perpanjang `+7 Hari`, hapus satuan/massal, serta **Vercel Cron** auto-cleanup harian pukul **03.00 WIB**.
+- **Analitik & Data:** Ringkasan omzet, total transaksi, rata-rata nilai sesi, distribusi kategori/frame/metode bayar, proyeksi 7 hari, serta rekomendasi operasional. Menerima sinkronisasi otomatis transaksi berbayar/voucher/add-on dari Desktop App (`POST /api/booth/transactions`), mendukung input manual untuk booking event khusus, serta mode data CSV.
+- **CMS Landing Page:** Kelola **Hero & Strip Awal**, **Koleksi Frame**, **Pricelist & Add-on**, **Galeri Landing**, **Testimoni & FAQ**, serta **Kontak & Brand** langsung dari `/admin` (disimpan di Vercel Blob dengan fallback ke [`src/config/swf-data.ts`](./src/config/swf-data.ts)).
+- **Dokumen Guideline (`/admin` & `/guideline`):** Panduan bergambar lengkap untuk Galeri Cloud, CMS Landing Page, dan Aplikasi Photobooth Desktop (termasuk pengaturan Kamera DSLR USB, Preset Cepat Multi-Printer, dan Kalibrasi Cetak).
 
 ---
 
@@ -137,8 +139,6 @@
   </tr>
 </table>
 
-> 💡 **Ingin mencoba tampilan UI interaktif secara langsung?** Kunjungi **[`www.swfriends.my.id`](https://www.swfriends.my.id)** atau halaman demo galeri QR di **[`www.swfriends.my.id/g/SWF-13276`](https://www.swfriends.my.id/g/SWF-13276)**.
-
 ---
 
 ## Arsitektur Sistem
@@ -151,31 +151,31 @@ flowchart LR
     end
 
     subgraph Booth["Aplikasi Photobooth & Admin"]
-        B["Desktop Booth App"]
+        B["Desktop Booth App (Windows)"]
         AD["Operator / Admin (/admin)"]
     end
 
     subgraph NextApp["Next.js 15 App (www.swfriends.my.id)"]
-        LP["Landing Page + Pricelist + Frame Dolly"]
-        CHAT["POST /api/chat (Gemini AI + Rate Limit)"]
-        BOOTH_API["POST /api/booth/sessions"]
+        LP["Landing Page + Pricelist + /guideline"]
+        CHAT["POST /api/chat (Evelyn AI)"]
+        BOOTH_API["POST /api/booth/sessions & /transactions"]
         GAL["SSR /g/[kode] & /api/gallery/[kode]"]
-        ADMIN_API["/api/admin/* (HMAC Cookie Auth)"]
+        ADMIN_API["/api/admin/* (Galeri, Analitik, CMS, AI)"]
         CRON["GET /api/booth/cleanup (Cron 03.00 WIB)"]
     end
 
     subgraph External["Layanan Eksternal"]
         WA["WhatsApp Admin (+62 815-6498-3340)"]
-        GEM["Google Gemini Interactions API"]
-        BLOB["Vercel Blob Storage (Retensi 7 Hari)"]
+        AI["Gemini / Groq / Optional FastAPI RAG"]
+        BLOB["Vercel Blob Storage (Sesi, CMS & Transaksi)"]
     end
 
     U1 --> LP
     LP -->|"Booking Pre-filled"| WA
-    LP --> CHAT --> GEM
+    LP --> CHAT --> AI
     CHAT -.->|"Fallback"| WA
 
-    B -->|"Upload strip + pose + metadata"| BOOTH_API --> BLOB
+    B -->|"Strip + Pose + Live MP4 + sessionMode + Tx"| BOOTH_API --> BLOB
     U2 --> GAL --> BLOB
     AD --> ADMIN_API --> BLOB
     CRON -->|"Auto-hapus sesi expired"| BLOB
@@ -188,13 +188,12 @@ flowchart LR
 | Kategori | Teknologi | Detail Implementasi |
 | :--- | :--- | :--- |
 | **Framework** | Next.js `15.2` (App Router) | Server Components, Dynamic Routes (`/g/[kode]`), Route Handlers (`/api/*`) |
-| **UI & Bahasa** | React `19` + TypeScript `5.7` | Strict typing untuk kontrak data sesi, paket, dan komponen UI |
-| **Styling** | Tailwind CSS `v4` (`@tailwindcss/postcss`) | Shared design tokens CSS variables di `src/app/globals.css` |
+| **UI & Bahasa** | React `19` + TypeScript `5.7` | Strict typing untuk sesi galeri, transaksi analitik, CMS, dan komponen UI |
+| **Styling** | Tailwind CSS `v4` (`@tailwindcss/postcss`) | Design tokens CSS variables di `src/app/globals.css` |
 | **Animasi & Grafis** | Framer Motion `12` + WAAPI + 2D Canvas | Camera dolly zoom, flying-orb arc, Vesper Silk Wave backdrop |
-| **Ikon** | Lucide React `0.475` | Ikon ringan & konsisten di seluruh landing page, galeri & dashboard |
-| **Tipografi** | `@fontsource/newsreader` & `@fontsource/dm-sans` | Self-hosted fonts agar build cepat & bebas gagal fetch eksternal |
-| **AI Assistant** | `@google/genai` `^3.8.0` | Server-side Interactions API dengan guardrails & fallback WA |
-| **Cloud Storage & Cron** | `@vercel/blob` `^2.9.0` + Vercel Cron | Penyimpanan strip/pose/metadata + auto-cleanup harian `03.00 WIB` |
+| **Ikon & Font** | Lucide React `0.475`, `@fontsource/newsreader`, `@fontsource/dm-sans` | Ikon ringan dan self-hosted fonts tanpa ketergantungan CDN font eksternal |
+| **AI Assistant** | `@google/genai` `^3.8.0` (+ opsi Groq & FastAPI RAG) | Chatbot Evelyn server-side dengan konfigurasi dinamis & fallback WA |
+| **Storage & Cron** | `@vercel/blob` `^2.9.0` + Vercel Cron | Penyimpanan sesi foto/video, config CMS, log transaksi live, & auto-cleanup `03.00 WIB` |
 | **Keamanan Admin** | Node.js `node:crypto` | HMAC-SHA256 signed `HttpOnly` cookie + `timingSafeEqual` |
 
 ---
@@ -214,32 +213,22 @@ flowchart LR
    cd SnapWithFriends-LandingPage
    ```
 
-2. **Install seluruh dependencies:**
+2. **Install dependencies:**
    ```bash
    npm install
    ```
 
 3. **Buat file `.env.local` (opsional untuk mode demo lokal):**
-   Salin dari `.env.example`:
-   - **macOS / Linux:**
-     ```bash
-     cp .env.example .env.local
-     ```
-   - **Windows (PowerShell):**
-     ```powershell
-     Copy-Item .env.example .env.local
-     ```
-   > **Mode Demo Tanpa API Key:** Tanpa mengisi `.env.local` sekalipun, aplikasi tetap berjalan penuh:
-   > - Landing page, rak frame interaktif, pricelist & booking WA, galeri, dan FAQ aktif normal.
-   > - Chatbot AI otomatis menampilkan *graceful fallback* ke WhatsApp admin.
-   > - Galeri QR bisa langsung dicoba di `/g/SWF-13276` dan `/g/SWF-13911` (*Preview Mode*).
+   ```powershell
+   Copy-Item .env.example .env.local
+   ```
+   > **Mode Demo Tanpa API Key:** Tanpa mengisi `.env.local`, landing page, rak frame, pricelist, galeri, `/guideline`, dan demo galeri QR (`/g/SWF-13276`, `/g/SWF-13911`) tetap dapat dijalankan.
 
 4. **Jalankan server development:**
    ```bash
    npm run dev
    ```
-   Buka browser dan akses **`http://localhost:3000`**.
-   *(Untuk port kustom, misal `3030`: `npm run dev -- -p 3030`.)*
+   Buka **`http://localhost:3000`**.
 
 5. **Build produksi & pengecekan lint:**
    ```bash
@@ -250,9 +239,10 @@ flowchart LR
 
 ### Checklist Uji Cepat di Lokal
 - Landing Page: `http://localhost:3000`
+- Dokumen Guideline Publik: `http://localhost:3000/guideline`
 - Demo Galeri QR: `http://localhost:3000/g/SWF-13276` dan `http://localhost:3000/g/SWF-13911`
 - Health Check Storage Booth: `http://localhost:3000/api/booth/health`
-- Dashboard Admin: `http://localhost:3000/admin` *(butuh `SWF_ADMIN_PASSWORD` & `BLOB_READ_WRITE_TOKEN` di `.env.local`)*
+- Dashboard Admin: `http://localhost:3000/admin` *(butuh `SWF_ADMIN_PASSWORD` di `.env.local`)*
 
 ---
 
@@ -262,16 +252,19 @@ Salin template dari [`.env.example`](./.env.example) ke `.env.local` (lokal) ata
 
 | Variable | Wajib? | Default | Kegunaan |
 | :--- | :---: | :---: | :--- |
-| `GEMINI_API_KEY` | Opsional | — | Mengaktifkan AI CS Chatbot (`POST /api/chat`, server-side only). Jika kosong, otomatis fallback ke WhatsApp. |
-| `GEMINI_MODEL` | Opsional | `gemini-4-hydrogen` | Override nama model Gemini yang dipakai chatbot. |
-| `BLOB_READ_WRITE_TOKEN` | **Wajib (Live)** | — | Token Vercel Blob Storage untuk menyimpan & membaca sesi foto live (`/api/booth/*`, `/g/[kode]`, `/admin`). |
-| `GALLERY_API_KEY` | **Disarankan** | — | Kunci autentikasi (`Authorization: Bearer` / `x-booth-api-key`) untuk upload dari aplikasi booth & endpoint cleanup. |
-| `SWF_ADMIN_PASSWORD` | **Wajib (`/admin`)** | — | Password login khusus halaman `/admin` (terpisah dari `GALLERY_API_KEY`). |
+| `GEMINI_API_KEY` | Opsional | — | Mengaktifkan Chatbot Evelyn via Google Gemini (`POST /api/chat`). |
+| `GEMINI_MODEL` | Opsional | `gemini-2.5-flash` | Override nama model Gemini yang dipakai chatbot. |
+| `GROQ_API_KEY` | Opsional | — | Fallback AI provider jika `GEMINI_API_KEY` tidak diset. |
+| `GROQ_MODEL` | Opsional | `openai/gpt-oss-20b` | Override nama model Groq. |
+| `INTENT_RAG_API_URL` | Opsional | `http://127.0.0.1:8000` | URL service FastAPI Intent & RAG (`data-science/asisten-cetak`) jika dijalankan. |
+| `BLOB_READ_WRITE_TOKEN` | **Wajib (Live)** | — | Token Vercel Blob Storage untuk sesi galeri, CMS config, dan transaksi analitik. |
+| `GALLERY_API_KEY` | **Disarankan** | — | Kunci autentikasi (`Authorization: Bearer` / `x-booth-api-key`) untuk upload sesi & transaksi dari Desktop App. |
+| `SWF_ADMIN_PASSWORD` | **Wajib (`/admin`)** | — | Password login khusus halaman `/admin`. |
 | `SWF_ADMIN_SESSION_SECRET` | Opsional | `SWF_ADMIN_PASSWORD` | Secret terpisah untuk signing cookie sesi admin (HMAC-SHA256). |
 | `CRON_SECRET` | **Disarankan** | — | Secret otorisasi request otomatis Vercel Cron ke `/api/booth/cleanup`. |
-| `GALLERY_RETENTION_DAYS` | Opsional | `7` | Lama penyimpanan sesi foto dalam hari (`1–90`) sebelum status kadaluarsa & dihapus Cron. |
-| `GALLERY_API_BASE_URL` | Opsional | — | URL backend booth eksternal jika tidak menggunakan Vercel Blob bawaan (`GET {BASE}/sessions/{kode}`). |
-| `NEXT_PUBLIC_GALLERY_BASE_URL` | Opsional | `/g` (internal) | Isi hanya jika modal **Unduh Foto Event** ingin diarahkan ke domain/subdomain galeri eksternal. |
+| `GALLERY_RETENTION_DAYS` | Opsional | `7` | Lama penyimpanan sesi foto dalam hari (`1–90`) sebelum kadaluarsa & dihapus Cron. |
+| `GALLERY_API_BASE_URL` | Opsional | — | URL backend booth eksternal jika tidak menggunakan Vercel Blob bawaan. |
+| `NEXT_PUBLIC_GALLERY_BASE_URL` | Opsional | `/g` (internal) | Isi hanya jika modal **Unduh Foto Event** diarahkan ke domain eksternal. |
 
 ---
 
@@ -280,35 +273,31 @@ Salin template dari [`.env.example`](./.env.example) ke `.env.local` (lokal) ata
 ### Publik & Chatbot
 | Method | Endpoint | Deskripsi |
 | :--- | :--- | :--- |
-| `POST` | `/api/chat` | Chatbot CS AI (rate limit `15 req/jam/IP`, riwayat maks 8 pesan, timeout 12s, fallback WA) |
-| `GET` | `/api/gallery/[kode]` | Mengambil metadata & daftar URL foto sesi QR (JSON, `no-store`) |
+| `POST` | `/api/chat` | Chatbot Evelyn (Gemini / Groq / optional RAG, rate limit `15 req/jam/IP`, fallback WA) |
+| `GET` | `/api/gallery/[kode]` | Mengambil metadata & URL strip/pose/video sesi QR (JSON, `no-store`) |
+| `GET` | `/api/recommendations` | Rekomendasi layanan & paket berbasis data analitik |
 
 ### Integrasi Aplikasi Booth & Cron
 | Method | Endpoint | Auth | Deskripsi |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/booth/health` | Publik | Cek status layanan & apakah `BLOB_READ_WRITE_TOKEN` aktif |
-| `POST` | `/api/booth/sessions` | `GALLERY_API_KEY` | Upload `multipart/form-data` (`metadata`, `strip`, `rawPhotos[]`) ke Vercel Blob |
+| `POST` | `/api/booth/sessions` | `GALLERY_API_KEY` | Upload `multipart/form-data` (`metadata` termasuk `sessionMode`, `strip`, `liveVideo`, `rawPhotos[]`) |
 | `GET` | `/api/booth/sessions/[kode]` | Publik | Lookup sesi galeri berdasarkan kode sesi |
+| `GET` / `POST` | `/api/booth/transactions` | `GALLERY_API_KEY` | Terima sinkronisasi transaksi berbayar/voucher/add-on dari Desktop App ke Vercel Blob |
+| `GET` | `/api/booth/analytics` | `GALLERY_API_KEY` | Ringkasan analitik bisnis (omzet, sesi, distribusi, proyeksi) |
 | `GET` | `/api/booth/cleanup` | `CRON_SECRET` / `GALLERY_API_KEY` / `x-vercel-cron` | Menghapus massal seluruh sesi Blob yang melewati masa retensi |
 
-### Admin Galeri Cloud (Private)
-| Method | Endpoint | Auth | Deskripsi |
-| :--- | :--- | :--- | :--- |
-| `POST` / `DELETE` | `/api/admin/login` | `SWF_ADMIN_PASSWORD` | Login (set signed `HttpOnly` cookie 24 jam) & Logout |
-| `GET` / `DELETE` | `/api/admin/sessions` | Cookie Admin | Ambil daftar sesi + statistik storage, atau hapus massal (`{ codes: [] }`) |
-| `PATCH` / `DELETE` | `/api/admin/sessions/[kode]` | Cookie Admin | Perpanjang masa simpan (`{ days: 7 }`) atau hapus 1 sesi |
-| `POST` | `/api/admin/cleanup` | Cookie Admin | Trigger manual pembersihan seluruh sesi kadaluarsa |
-
----
-
-## Mengubah Pricelist, Kontak, Frame & FAQ (Single Source of Truth)
-
-Seluruh data bisnis terpusat di [`src/config/swf-data.ts`](./src/config/swf-data.ts) sehingga perubahan di satu tempat langsung memperbarui **Landing Page**, **Pricelist**, dan **Knowledge Base AI CS**:
-
-- **Kontak & Brand:** Domain (`www.swfriends.my.id`), WhatsApp (`+62 815-6498-3340`), Instagram (`@swf.friends`), dan area layanan.
-- **Paket & Add-on:** Daftar durasi paket (patokan favorit `4,5 Jam · Rp 2.000.000 · 300 strip`), inklusi, dan daftar add-on.
-- **Koleksi Frame:** 5 item pada *Interactive Frame Shelf* (`FRAME_SHOWCASE`).
-- **Galeri, Testimoni & FAQ:** 4 foto DSLR studio + 8 photo strip asli, testimoni klien, FAQ teknis, dan template `buildChatbotSystemPrompt()`.
+### Panel Admin (Private — Cookie HMAC-SHA256)
+| Method | Endpoint | Deskripsi |
+| :--- | :--- | :--- |
+| `POST` / `DELETE` | `/api/admin/login` | Login (set signed `HttpOnly` cookie 24 jam) & Logout |
+| `GET` / `DELETE` | `/api/admin/sessions` | Daftar sesi Cloud (termasuk `sessionMode`) + statistik storage, atau hapus massal |
+| `PATCH` / `DELETE` | `/api/admin/sessions/[kode]` | Perpanjang masa simpan (`+7 hari`) atau hapus 1 sesi |
+| `POST` | `/api/admin/cleanup` | Trigger manual pembersihan seluruh sesi kadaluarsa |
+| `GET` / `POST` / `DELETE` | `/api/admin/analytics` | Ambil data analitik, tambah transaksi manual (mis. booking event khusus), atau hapus transaksi |
+| `GET` / `PUT` | `/api/admin/site-config` | Baca & simpan konfigurasi CMS Landing Page (Hero, Frame, Pricelist, Galeri, Testimoni, FAQ, Kontak) |
+| `POST` | `/api/admin/site-upload` | Upload aset gambar baru dari CMS ke Vercel Blob |
+| `GET` / `PUT` | `/api/admin/ai-config` | Baca & simpan konfigurasi Chatbot Evelyn |
 
 ---
 
@@ -318,59 +307,47 @@ Seluruh data bisnis terpusat di [`src/config/swf-data.ts`](./src/config/swf-data
 SnapWithFriends-LandingPage/
 ├── src/
 │   ├── app/
-│   │   ├── admin/
-│   │   │   └── page.tsx                       # Private dashboard /admin (noindex)
-│   │   ├── g/[kode]/
-│   │   │   └── page.tsx                       # Halaman galeri unduhan QR tamu (SSR)
+│   │   ├── admin/page.tsx                     # Private dashboard /admin (noindex)
+│   │   ├── guideline/page.tsx                 # Dokumen Guideline publik (/guideline)
+│   │   ├── g/[kode]/page.tsx                  # Halaman galeri unduhan QR tamu (SSR)
 │   │   ├── api/
-│   │   │   ├── admin/
-│   │   │   │   ├── login/route.ts             # Login & logout cookie HMAC-SHA256
-│   │   │   │   ├── sessions/route.ts          # List overview & bulk delete sesi Blob
-│   │   │   │   ├── sessions/[kode]/route.ts   # Extend (+7 hari) & delete per sesi
-│   │   │   │   └── cleanup/route.ts           # Manual trigger cleanup sesi expired
-│   │   │   ├── booth/
-│   │   │   │   ├── health/route.ts            # Health check Vercel Blob gallery
-│   │   │   │   ├── sessions/route.ts          # Upload multipart sesi dari booth app
-│   │   │   │   ├── sessions/[kode]/route.ts   # Resolver sesi untuk booth/klien
-│   │   │   │   └── cleanup/route.ts           # Cron job auto-hapus sesi kadaluarsa
-│   │   │   ├── chat/route.ts                  # Gemini AI CS + IP rate limit + fallback WA
-│   │   │   └── gallery/[kode]/route.ts        # Public JSON resolver sesi galeri QR
+│   │   │   ├── admin/                         # login, sessions, cleanup, analytics, site-config, site-upload, ai-config
+│   │   │   ├── booth/                         # health, sessions, transactions, analytics, cleanup
+│   │   │   ├── chat/route.ts                  # Chatbot Evelyn + rate limit + fallback WA
+│   │   │   ├── gallery/[kode]/route.ts        # Public JSON resolver sesi galeri QR
+│   │   │   └── recommendations/route.ts       # Endpoint rekomendasi bisnis/paket
 │   │   ├── globals.css                        # Design tokens Darkroom & utilitas CSS
-│   │   ├── layout.tsx                         # SEO metadata, viewport, self-host fonts & film grain
+│   │   ├── layout.tsx                         # SEO metadata, viewport & self-host fonts
 │   │   └── page.tsx                           # Entry root landing page
 │   ├── components/
-│   │   ├── LandingPageClient.tsx              # Orchestrator state landing page
-│   │   ├── Navbar.tsx                         # Edge-to-edge glass navbar + QR Modal & Booking badge
-│   │   ├── HeroSection.tsx                    # Darkroom hero + kolase photo strip asli SWF
-│   │   ├── VesperSilkWave.tsx                 # 2D Canvas monochrome silk wave backdrop
-│   │   ├── FrameDollyShowcase.tsx             # Interactive WAAPI camera dolly frame shelf
-│   │   ├── FeaturesSection.tsx                # Komponen 3 keunggulan operasional SWF
-│   │   ├── BookingCalculator.tsx              # Pricelist & estimasi real-time + wa.me builder
-│   │   ├── HowItWorks.tsx                     # 4 langkah alur pemesanan
-│   │   ├── GalleryTestimonialsFaq.tsx         # Galeri 2-tier + Lightbox HD, testimoni & FAQ
-│   │   ├── GuestGalleryClient.tsx             # Client UI galeri unduhan tamu (/g/[kode])
-│   │   ├── AdminGalleryClient.tsx             # Client UI manajemen cloud & cetak 4R (/admin)
-│   │   ├── QrDownloadModal.tsx                # Modal input kode sesi -> /g/{KODE}
-│   │   ├── ChatbotWidget.tsx                  # Floating bubble "Tanya SWF" + quick-reply chips
-│   │   └── Footer.tsx                         # Footer navigasi, kontak & akses QR
+│   │   ├── admin/
+│   │   │   ├── AdminGuidelinePanel.tsx        # Panduan bergambar Web & Desktop App
+│   │   │   ├── AnalyticsDashboardPanel.tsx    # Dashboard Analitik & Data
+│   │   │   ├── AiChatbotPanel.tsx             # Konfigurasi Chatbot Evelyn
+│   │   │   └── SiteCmsPanels.tsx              # CMS Hero, Frame, Pricelist, Galeri, FAQ, Kontak
+│   │   ├── AdminGalleryClient.tsx             # Shell utama /admin & manajemen Galeri Cloud
+│   │   ├── GuestGalleryClient.tsx             # UI galeri QR tamu (/g/[kode]) + switcher Live Photo
+│   │   ├── LandingPageClient.tsx              # Orchestrator landing page
+│   │   ├── ChatbotWidget.tsx                  # Floating bubble Chatbot Evelyn
+│   │   └── ...                                # Navbar, HeroSection, FrameDollyShowcase, BookingCalculator, dll.
 │   ├── config/
-│   │   └── swf-data.ts                        # Single Source of Truth (harga, WA, frame, FAQ, KB AI)
+│   │   └── swf-data.ts                        # Default data & Single Source of Truth (harga, WA, frame, FAQ)
 │   └── lib/
-│       ├── gallery-sessions.ts                # Kontrak sesi, resolver (API/Blob/Demo) & format WIB
+│       ├── gallery-sessions.ts                # Kontrak sesi (termasuk sessionMode) & format WIB
 │       ├── admin-auth.ts                      # Verifikasi password & signed cookie HMAC-SHA256
-│       └── admin-blob.ts                      # Operasi list, extend, & bulk delete Vercel Blob
-├── public/images/                             # Logo web-ready, clean frames, strips & raw DSLR
-├── assets/                                    # Raw source assets & drive-manifest.json
+│       ├── admin-blob.ts                      # Operasi list, extend, & bulk delete Vercel Blob
+│       ├── ds-analytics.ts                    # Agregasi, proyeksi & persistence transaksi analitik
+│       ├── site-config.ts                     # Loader & saver konfigurasi CMS Vercel Blob
+│       └── ai-config.ts                       # Loader & saver konfigurasi Chatbot Evelyn
+├── data-science/                              # Service opsional Python (asisten-cetak & notebook analisis)
+├── public/images/                             # Logo, frames, strips, raw DSLR & screenshot guideline
 ├── docs/
-│   ├── media/
-│   │   └── swf-walkthrough.gif                # Animated walkthrough demo untuk README
-│   ├── PRD.md                                 # Product Requirements Document
-│   ├── PRD-ANALYSIS.md                        # Bedah teknis & checklist aset
-│   ├── GALLERY-INTEGRATION.md                 # Panduan integrasi aplikasi booth <-> /g/[kode]
-│   └── PROJECT-HANDOFF.md                     # Ringkasan konteks & keputusan desain
+│   ├── media/swf-walkthrough.gif              # Walkthrough GIF untuk README
+│   ├── GALLERY-INTEGRATION.md                 # Kontrak integrasi Desktop App <-> /g/[kode]
+│   └── ANALYTICS-INTEGRATION.md               # Kontrak sinkronisasi transaksi <-> Analitik
 ├── vercel.json                                # Jadwal Vercel Cron auto-cleanup (03.00 WIB)
-├── next.config.ts                             # Konfigurasi Next.js & optimasi gambar
-├── .env.example                               # Template environment variables
+├── next.config.ts
+├── .env.example
 └── package.json
 ```
 
@@ -380,10 +357,10 @@ SnapWithFriends-LandingPage/
 
 1. Import repository ini ke **Vercel** (framework preset: `Next.js`).
 2. Hubungkan **Vercel Blob Storage** dari tab **Storage** di project Vercel (otomatis menyuntikkan `BLOB_READ_WRITE_TOKEN`).
-3. Tambahkan Environment Variables berikut di **Project Settings → Environment Variables**:
+3. Tambahkan Environment Variables di **Project Settings → Environment Variables**:
    - `SWF_ADMIN_PASSWORD` *(untuk akses `/admin`)*
-   - `GALLERY_API_KEY` *(untuk autentikasi upload dari aplikasi booth)*
-   - `GEMINI_API_KEY` *(untuk mengaktifkan Chatbot AI CS)*
+   - `GALLERY_API_KEY` *(untuk autentikasi upload sesi & transaksi dari Desktop App)*
+   - `GEMINI_API_KEY` *(dan opsional `GROQ_API_KEY` untuk Chatbot Evelyn)*
    - `CRON_SECRET` *(untuk mengamankan endpoint auto-cleanup)*
    - `GALLERY_RETENTION_DAYS=7` *(opsional, default 7 hari)*
 4. Deploy — [`vercel.json`](./vercel.json) otomatis mendaftarkan **Vercel Cron** harian pada `0 20 * * *` UTC (**03.00 WIB**) untuk membersihkan sesi yang melewati masa simpan.
