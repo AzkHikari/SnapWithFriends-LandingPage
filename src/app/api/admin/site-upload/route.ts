@@ -1,6 +1,10 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { put } from "@vercel/blob";
+import {
+  getUnconfiguredStorageMessage,
+  isCloudStorageConfigured,
+  putStorageObject,
+} from "@/lib/object-storage";
 import { NextResponse } from "next/server";
 import { isAdminSessionActive } from "@/lib/admin-auth";
 import { isCmsStorageAvailable, isLocalDevCmsAllowed } from "@/lib/site-config";
@@ -33,7 +37,7 @@ export async function POST(request: Request) {
 
   if (!isCmsStorageAvailable()) {
     return NextResponse.json(
-      { error: "BLOB_READ_WRITE_TOKEN belum terhubung di Vercel." },
+      { error: getUnconfiguredStorageMessage() },
       { status: 500 }
     );
   }
@@ -79,9 +83,9 @@ export async function POST(request: Request) {
     const filename = `${Date.now()}-${rawName || "upload"}.${ext}`;
     const arrayBuf = await fileEntry.arrayBuffer();
 
-    if (process.env.BLOB_READ_WRITE_TOKEN) {
+    if (isCloudStorageConfigured()) {
       const pathname = `cms/media/${folder}/${filename}`;
-      const blob = await put(pathname, arrayBuf, {
+      const blob = await putStorageObject(pathname, arrayBuf, {
         access: "public",
         addRandomSuffix: true,
         contentType: mime,
@@ -112,7 +116,7 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json(
-      { error: "BLOB_READ_WRITE_TOKEN belum terhubung di Vercel." },
+      { error: getUnconfiguredStorageMessage() },
       { status: 500 }
     );
   } catch (err) {

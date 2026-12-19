@@ -1,4 +1,10 @@
-import { del, list } from "@vercel/blob";
+import {
+  deleteStorageObjects,
+  getUnconfiguredStorageMessage,
+  isCloudStorageConfigured,
+  listStorageObjects,
+  readStorageJson,
+} from "@/lib/object-storage";
 import { NextResponse } from "next/server";
 import { getGalleryRetentionDays } from "@/lib/gallery-sessions";
 
@@ -32,9 +38,9 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  if (!isCloudStorageConfigured()) {
     return NextResponse.json(
-      { ok: false, error: "BLOB_READ_WRITE_TOKEN not configured" },
+      { ok: false, error: getUnconfiguredStorageMessage() },
       { status: 500 }
     );
   }
@@ -50,7 +56,7 @@ export async function GET(request: Request) {
 
   let cursor: string | undefined;
   do {
-    const page = await list({
+    const page = await listStorageObjects({
       prefix: "sessions/",
       limit: 500,
       cursor,
@@ -89,18 +95,17 @@ export async function GET(request: Request) {
 
     if (entry.metaUrl) {
       try {
-        const res = await fetch(entry.metaUrl, { cache: "no-store" });
-        if (res.ok) {
-          const meta = (await res.json()) as { expiresAtIso?: string };
-          if (meta.expiresAtIso) {
-            const parsed = Date.parse(meta.expiresAtIso);
-            if (!Number.isNaN(parsed)) {
-              expiresAtMs = parsed;
-            }
+        const loaded = await readStorageJson<{ expiresAtIso?: string }>(
+          `sessions/${code}/meta.json`
+        );
+        if (loaded?.data?.expiresAtIso) {
+          const parsed = Date.parse(loaded.data.expiresAtIso);
+          if (!Number.isNaN(parsed)) {
+            expiresAtMs = parsed;
           }
         }
       } catch {
-        // Fallback to blob uploadedAt + retentionMs
+        // Fallback to uploadedAt + retentionMs
       }
     }
 
@@ -110,10 +115,10 @@ export async function GET(request: Request) {
     }
   }
 
-  // Delete expired blobs in batches of 100
+  // Delete expired objects in batches of 100
   for (let i = 0; i < urlsToDelete.length; i += 100) {
     const chunk = urlsToDelete.slice(i, i + 100);
-    await del(chunk);
+    await deleteStorageObjects(chunk);
   }
 
   return NextResponse.json({

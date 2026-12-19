@@ -765,7 +765,13 @@ export default function AdminGalleryClient({
               <div className="mt-1 text-2xl font-semibold text-white">
                 {formatBytes(overview?.stats.totalBytes ?? 0)}
                 <span className="ml-1 text-xs font-normal text-zinc-500">
-                  / 1 GB
+                  /{" "}
+                  {overview?.stats.quotaBytes
+                    ? `${Math.max(
+                        1,
+                        Math.round(overview.stats.quotaBytes / (1024 * 1024 * 1024))
+                      )} GB`
+                    : "1 GB"}
                 </span>
               </div>
             </div>

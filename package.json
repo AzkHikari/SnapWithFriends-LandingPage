@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1194.0",
     "@fontsource/dm-sans": "^5.3.1",
     "@fontsource/newsreader": "^5.3.1",
     "@google/genai": "^3.8.0",

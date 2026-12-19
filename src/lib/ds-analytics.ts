@@ -1,6 +1,13 @@
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { del, list, put } from "@vercel/blob";
+import {
+  deleteStorageObjects,
+  getUnconfiguredStorageMessage,
+  isCloudStorageConfigured,
+  listStorageObjects,
+  putStorageObject,
+  readStorageJson,
+} from "@/lib/object-storage";
 import {
   getCmsStorageMode,
   isCmsStorageAvailable,
@@ -817,15 +824,11 @@ async function readJsonFromStorage<T>(
   blobPath: string,
   localPath: string
 ): Promise<{ data: T | null; storage: "blob" | "local" | null }> {
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
+  if (isCloudStorageConfigured()) {
     try {
-      const { blobs } = await list({ prefix: blobPath, limit: 1 });
-      const found = blobs.find((b) => b.pathname === blobPath);
-      if (found?.url) {
-        const res = await fetch(found.url, { cache: "no-store" });
-        if (res.ok) {
-          return { data: (await res.json()) as T, storage: "blob" };
-        }
+      const found = await readStorageJson<T>(blobPath);
+      if (found) {
+        return { data: found.data, storage: "blob" };
       }
     } catch {
       return { data: null, storage: null };
@@ -846,8 +849,8 @@ async function writeJsonToStorage<T>(
   localPath: string,
   payload: T
 ): Promise<void> {
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    await put(blobPath, JSON.stringify(payload), {
+  if (isCloudStorageConfigured()) {
+    await putStorageObject(blobPath, JSON.stringify(payload), {
       access: "public",
       addRandomSuffix: false,
       allowOverwrite: true,
@@ -857,7 +860,7 @@ async function writeJsonToStorage<T>(
     await mkdir(path.dirname(localPath), { recursive: true });
     await writeFile(localPath, JSON.stringify(payload, null, 2), "utf8");
   } else {
-    throw new Error("BLOB_READ_WRITE_TOKEN belum terhubung di Vercel.");
+    throw new Error(getUnconfiguredStorageMessage());
   }
 }
 
@@ -865,11 +868,14 @@ async function deleteFromStorage(
   blobPath: string,
   localPath: string
 ): Promise<void> {
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
+  if (isCloudStorageConfigured()) {
     try {
-      const { blobs } = await list({ prefix: blobPath, limit: 1 });
+      const { blobs } = await listStorageObjects({
+        prefix: blobPath,
+        limit: 1,
+      });
       const found = blobs.find((b) => b.pathname === blobPath);
-      if (found?.url) await del(found.url);
+      if (found?.url) await deleteStorageObjects(found.url);
     } catch {
       // ignore
     }

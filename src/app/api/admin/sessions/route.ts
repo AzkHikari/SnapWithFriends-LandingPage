@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { isAdminSessionActive } from "@/lib/admin-auth";
 import {
+  getUnconfiguredStorageMessage,
+  isCloudStorageConfigured,
+} from "@/lib/object-storage";
+import {
   deleteCloudSessionsByCodes,
   listAllCloudSessions,
 } from "@/lib/admin-blob";
@@ -13,9 +17,9 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  if (!isCloudStorageConfigured()) {
     return NextResponse.json(
-      { error: "BLOB_READ_WRITE_TOKEN belum terhubung di Vercel." },
+      { error: getUnconfiguredStorageMessage() },
       { status: 500 }
     );
   }

@@ -1,4 +1,8 @@
-import { put } from "@vercel/blob";
+import {
+  getUnconfiguredStorageMessage,
+  isCloudStorageConfigured,
+  putStorageObject,
+} from "@/lib/object-storage";
 import { NextResponse } from "next/server";
 import {
   buildExpiryMetadata,
@@ -37,9 +41,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  if (!isCloudStorageConfigured()) {
     return NextResponse.json(
-      { error: "BLOB_READ_WRITE_TOKEN belum terhubung di Vercel Storage." },
+      { error: getUnconfiguredStorageMessage() },
       { status: 500 }
     );
   }
@@ -97,16 +101,20 @@ export async function POST(request: Request) {
     const liveExt = isLiveWebm ? "webm" : "mp4";
     const liveContentType = isLiveWebm ? "video/webm" : "video/mp4";
 
-    // Upload strip + live video (jika ada) + semua pose secara paralel ke Vercel Blob
+    // Upload strip + live video (jika ada) + semua pose secara paralel ke Cloud Storage (R2 / Blob)
     const [stripBlob, uploadedLiveBlob, ...rawBlobs] = await Promise.all([
-      put(`sessions/${code}/strip.jpg`, await stripEntry.arrayBuffer(), {
-        access: "public",
-        addRandomSuffix: false,
-        allowOverwrite: true,
-        contentType: "image/jpeg",
-      }),
+      putStorageObject(
+        `sessions/${code}/strip.jpg`,
+        await stripEntry.arrayBuffer(),
+        {
+          access: "public",
+          addRandomSuffix: false,
+          allowOverwrite: true,
+          contentType: "image/jpeg",
+        }
+      ),
       liveBlobFile
-        ? put(
+        ? putStorageObject(
             `sessions/${code}/live-photo.${liveExt}`,
             await liveBlobFile.arrayBuffer(),
             {
@@ -119,7 +127,7 @@ export async function POST(request: Request) {
         : Promise.resolve(null),
       ...rawEntries.map(async (rawFile, idx) => {
         const num = String(idx + 1).padStart(2, "0");
-        return put(
+        return putStorageObject(
           `sessions/${code}/pose-${num}.jpg`,
           await rawFile.arrayBuffer(),
           {
@@ -170,12 +178,16 @@ export async function POST(request: Request) {
       rawPhotos,
     };
 
-    await put(`sessions/${code}/meta.json`, JSON.stringify(sessionMeta), {
-      access: "public",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: "application/json; charset=utf-8",
-    });
+    await putStorageObject(
+      `sessions/${code}/meta.json`,
+      JSON.stringify(sessionMeta),
+      {
+        access: "public",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: "application/json; charset=utf-8",
+      }
+    );
 
     return NextResponse.json({ ok: true, session: sessionMeta }, { status: 200 });
   } catch (err) {

@@ -1,6 +1,11 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { list, put } from "@vercel/blob";
+import {
+  getUnconfiguredStorageMessage,
+  isCloudStorageConfigured,
+  putStorageObject,
+  readStorageJson,
+} from "@/lib/object-storage";
 import {
   ADDONS,
   DEFAULT_HERO_STRIPS,
@@ -36,15 +41,15 @@ const LOCAL_CMS_CONFIG_FILE = path.join(
 );
 
 export function isLocalDevCmsAllowed(): boolean {
-  return !process.env.BLOB_READ_WRITE_TOKEN && process.env.VERCEL !== "1";
+  return !isCloudStorageConfigured() && process.env.VERCEL !== "1";
 }
 
 export function isCmsStorageAvailable(): boolean {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN) || isLocalDevCmsAllowed();
+  return isCloudStorageConfigured() || isLocalDevCmsAllowed();
 }
 
 export function getCmsStorageMode(): "blob" | "local" | "unconfigured" {
-  if (process.env.BLOB_READ_WRITE_TOKEN) return "blob";
+  if (isCloudStorageConfigured()) return "blob";
   if (isLocalDevCmsAllowed()) return "local";
   return "unconfigured";
 }
@@ -328,25 +333,17 @@ export async function getSiteConfigWithMeta(): Promise<{
   config: SiteConfig;
   source: "blob" | "local" | "default";
 }> {
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
+  if (isCloudStorageConfigured()) {
     try {
-      const { blobs } = await list({
-        prefix: CMS_CONFIG_BLOB_PATH,
-        limit: 1,
-      });
-      const configBlob = blobs.find((b) => b.pathname === CMS_CONFIG_BLOB_PATH);
-      if (configBlob?.url) {
-        const res = await fetch(configBlob.url, { cache: "no-store" });
-        if (res.ok) {
-          const parsed: unknown = await res.json();
-          return {
-            config: sanitizeSiteConfig(parsed),
-            source: "blob",
-          };
-        }
+      const found = await readStorageJson<unknown>(CMS_CONFIG_BLOB_PATH);
+      if (found) {
+        return {
+          config: sanitizeSiteConfig(found.data),
+          source: "blob",
+        };
       }
     } catch {
-      // Fallback cleanly to default config if Blob is unreachable
+      // Fallback cleanly to default config if cloud storage is unreachable
     }
   } else if (isLocalDevCmsAllowed()) {
     try {
@@ -379,13 +376,17 @@ export async function saveSiteConfig(rawConfig: unknown): Promise<SiteConfig> {
     updatedAtIso: new Date().toISOString(),
   };
 
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    await put(CMS_CONFIG_BLOB_PATH, JSON.stringify(toStore, null, 2), {
-      access: "public",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: "application/json; charset=utf-8",
-    });
+  if (isCloudStorageConfigured()) {
+    await putStorageObject(
+      CMS_CONFIG_BLOB_PATH,
+      JSON.stringify(toStore, null, 2),
+      {
+        access: "public",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: "application/json; charset=utf-8",
+      }
+    );
   } else if (isLocalDevCmsAllowed()) {
     await mkdir(path.dirname(LOCAL_CMS_CONFIG_FILE), { recursive: true });
     await writeFile(
@@ -394,7 +395,7 @@ export async function saveSiteConfig(rawConfig: unknown): Promise<SiteConfig> {
       "utf8"
     );
   } else {
-    throw new Error("BLOB_READ_WRITE_TOKEN belum terhubung di Vercel.");
+    throw new Error(getUnconfiguredStorageMessage());
   }
 
   return toStore;

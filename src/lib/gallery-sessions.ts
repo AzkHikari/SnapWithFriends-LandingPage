@@ -1,4 +1,5 @@
-import { list } from "@vercel/blob";
+// Note: object-storage is dynamically imported inside getGuestGallerySession
+// so client components importing types from this file never bundle @aws-sdk/client-s3.
 
 /**
  * Guest QR Gallery Session Data Contract & Resolver.
@@ -241,56 +242,51 @@ export async function getGuestGallerySession(
     }
   }
 
-  // 2. Vercel Blob Storage Lookup (built-in production storage on Vercel)
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
+  // 2. Cloud Object Storage Lookup (Cloudflare R2 primary, Vercel Blob fallback)
+  const { isCloudStorageConfigured, readStorageJson } = await import(
+    "@/lib/object-storage"
+  );
+  if (isCloudStorageConfigured()) {
     try {
       const targetPath = `sessions/${code}/meta.json`;
-      const { blobs } = await list({
-        prefix: targetPath,
-        limit: 1,
-      });
-      const metaBlob = blobs.find((b) => b.pathname === targetPath);
-      if (metaBlob?.url) {
-        const res = await fetch(metaBlob.url, { cache: "no-store" });
-        if (res.ok) {
-          const data = (await res.json()) as Partial<GuestGallerySession>;
-          if (data && data.printStrip?.url) {
-            // Backfill 7-day expiry from blob upload timestamp for sessions uploaded before expiresAtIso existed
-            const uploadedBase = metaBlob.uploadedAt
-              ? new Date(metaBlob.uploadedAt)
-              : new Date();
-            const fallbackExpiry = buildExpiryMetadata(uploadedBase);
-            const resolvedExpiresIso =
-              data.expiresAtIso || fallbackExpiry.expiresAtIso;
-            const resolvedExpiresLabel = `Tersedia hingga ${formatIndonesianDeadlineWib(
-              resolvedExpiresIso
-            )}`;
-            const isExpired = Date.now() > Date.parse(resolvedExpiresIso);
+      const found = await readStorageJson<Partial<GuestGallerySession>>(
+        targetPath
+      );
+      if (found?.data && found.data.printStrip?.url) {
+        const data = found.data;
+        const strip = found.data.printStrip;
+        const uploadedBase = found.uploadedAt ?? new Date();
+        const fallbackExpiry = buildExpiryMetadata(uploadedBase);
+        const resolvedExpiresIso =
+          data.expiresAtIso || fallbackExpiry.expiresAtIso;
+        const resolvedExpiresLabel = `Tersedia hingga ${formatIndonesianDeadlineWib(
+          resolvedExpiresIso
+        )}`;
+        const isExpired = Date.now() > Date.parse(resolvedExpiresIso);
 
-            return {
-              code: data.code || code,
-              eventName: data.eventName || "Snap With Friends",
-              eventDate: data.eventDate || "",
-              venue: data.venue,
-              expiresAt: resolvedExpiresLabel,
-              createdAtIso: data.createdAtIso || fallbackExpiry.createdAtIso,
-              expiresAtIso: resolvedExpiresIso,
-              isExpired,
-              source: "live",
-              printStrip: {
-                id: data.printStrip.id || `strip-${code}`,
-                url: data.printStrip.url,
-                filename: data.printStrip.filename || `${code}-photo-strip.jpg`,
-                label: data.printStrip.label || "Photo Strip",
-              },
-              gif: data.gif ?? null,
-              rawPhotos: Array.isArray(data.rawPhotos) ? data.rawPhotos : [],
-            };
-          }
-        }
+        return {
+          code: data.code || code,
+          eventName: data.eventName || "Snap With Friends",
+          eventDate: data.eventDate || "",
+          ...(data.sessionMode ? { sessionMode: data.sessionMode } : {}),
+          venue: data.venue,
+          expiresAt: resolvedExpiresLabel,
+          createdAtIso: data.createdAtIso || fallbackExpiry.createdAtIso,
+          expiresAtIso: resolvedExpiresIso,
+          isExpired,
+          source: "live",
+          printStrip: {
+            id: strip.id || `strip-${code}`,
+            url: strip.url,
+            filename: strip.filename || `${code}-photo-strip.jpg`,
+            label: strip.label || "Photo Strip",
+          },
+          gif: data.gif ?? null,
+          rawPhotos: Array.isArray(data.rawPhotos) ? data.rawPhotos : [],
+        };
       }
     } catch {
-      // Fall through to demo lookup if Blob is temporarily unavailable
+      // Fall through to demo lookup if cloud storage is temporarily unavailable
     }
   }
 

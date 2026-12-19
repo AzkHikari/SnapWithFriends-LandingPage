@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getUnconfiguredStorageMessage } from "@/lib/object-storage";
 import { isCmsStorageAvailable } from "@/lib/site-config";
 import {
   getDsAnalytics,
@@ -63,7 +64,7 @@ export async function POST(request: Request) {
 
   if (!isCmsStorageAvailable()) {
     return NextResponse.json(
-      { error: "BLOB_READ_WRITE_TOKEN belum terhubung di Vercel Storage." },
+      { error: getUnconfiguredStorageMessage() },
       { status: 500 }
     );
   }

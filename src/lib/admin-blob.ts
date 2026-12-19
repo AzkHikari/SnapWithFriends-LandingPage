@@ -1,4 +1,10 @@
-import { del, list, put } from "@vercel/blob";
+import {
+  deleteStorageObjects,
+  getCloudStorageQuotaBytes,
+  listStorageObjects,
+  putStorageObject,
+  readStorageJson,
+} from "@/lib/object-storage";
 import {
   formatIndonesianDeadlineWib,
   getGalleryRetentionDays,
@@ -36,8 +42,6 @@ export interface AdminGalleryOverview {
   };
 }
 
-const HOBBY_QUOTA_BYTES = 1024 * 1024 * 1024; // 1 GB
-
 export async function listAllCloudSessions(): Promise<AdminGalleryOverview> {
   const retentionDays = getGalleryRetentionDays();
   const retentionMs = retentionDays * 24 * 60 * 60 * 1000;
@@ -58,7 +62,7 @@ export async function listAllCloudSessions(): Promise<AdminGalleryOverview> {
 
   let cursor: string | undefined;
   do {
-    const page = await list({
+    const page = await listStorageObjects({
       prefix: "sessions/",
       limit: 500,
       cursor,
@@ -116,10 +120,10 @@ export async function listAllCloudSessions(): Promise<AdminGalleryOverview> {
         let meta: Partial<GuestGallerySession> | null = null;
         if (entry.metaUrl) {
           try {
-            const res = await fetch(entry.metaUrl, { cache: "no-store" });
-            if (res.ok) {
-              meta = (await res.json()) as Partial<GuestGallerySession>;
-            }
+            const loaded = await readStorageJson<Partial<GuestGallerySession>>(
+              `sessions/${code}/meta.json`
+            );
+            meta = loaded?.data ?? null;
           } catch {
             meta = null;
           }
@@ -185,7 +189,7 @@ export async function listAllCloudSessions(): Promise<AdminGalleryOverview> {
       expiredSessions,
       totalFiles,
       totalBytes,
-      quotaBytes: HOBBY_QUOTA_BYTES,
+      quotaBytes: getCloudStorageQuotaBytes(),
       retentionDays,
     },
   };
@@ -210,7 +214,7 @@ export async function deleteCloudSessionsByCodes(
     let cursor: string | undefined;
 
     do {
-      const page = await list({ prefix, limit: 200, cursor });
+      const page = await listStorageObjects({ prefix, limit: 200, cursor });
       for (const b of page.blobs) {
         sessionUrls.push(b.url);
       }
@@ -224,7 +228,7 @@ export async function deleteCloudSessionsByCodes(
   }
 
   for (let i = 0; i < urlsToDelete.length; i += 100) {
-    await del(urlsToDelete.slice(i, i + 100));
+    await deleteStorageObjects(urlsToDelete.slice(i, i + 100));
   }
 
   return {
@@ -241,14 +245,10 @@ export async function extendCloudSessionExpiry(
   if (!code) return { ok: false };
 
   const targetPath = `sessions/${code}/meta.json`;
-  const { blobs } = await list({ prefix: targetPath, limit: 1 });
-  const metaBlob = blobs.find((b) => b.pathname === targetPath);
-  if (!metaBlob?.url) return { ok: false };
+  const loaded = await readStorageJson<Record<string, unknown>>(targetPath);
+  if (!loaded?.data) return { ok: false };
 
-  const res = await fetch(metaBlob.url, { cache: "no-store" });
-  if (!res.ok) return { ok: false };
-
-  const data = (await res.json()) as Record<string, unknown>;
+  const data = loaded.data;
   const existingExpMs =
     typeof data.expiresAtIso === "string" ? Date.parse(data.expiresAtIso) : 0;
   const baseMs = Math.max(
@@ -269,7 +269,7 @@ export async function extendCloudSessionExpiry(
     expiresAtIso: nextExpiresIso,
   };
 
-  await put(targetPath, JSON.stringify(updated), {
+  await putStorageObject(targetPath, JSON.stringify(updated), {
     access: "public",
     addRandomSuffix: false,
     allowOverwrite: true,

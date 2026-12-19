@@ -6,7 +6,14 @@ import {
 } from "node:crypto";
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { del, list, put } from "@vercel/blob";
+import {
+  deleteStorageObjects,
+  getUnconfiguredStorageMessage,
+  isCloudStorageConfigured,
+  listStorageObjects,
+  putStorageObject,
+  readStorageJson,
+} from "@/lib/object-storage";
 import { getCmsStorageMode, isCmsStorageAvailable, isLocalDevCmsAllowed } from "@/lib/site-config";
 
 export type AiProvider = "auto" | "gemini" | "groq" | "round-robin";
@@ -145,14 +152,12 @@ interface StoredAiConfigPayload {
 }
 
 async function readStoredRaw(): Promise<StoredAiConfigPayload | null> {
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
+  if (isCloudStorageConfigured()) {
     try {
-      const { blobs } = await list({ prefix: AI_CONFIG_BLOB_PATH, limit: 1 });
-      const found = blobs.find((b) => b.pathname === AI_CONFIG_BLOB_PATH);
-      if (found?.url) {
-        const res = await fetch(found.url, { cache: "no-store" });
-        if (res.ok) return (await res.json()) as StoredAiConfigPayload;
-      }
+      const found = await readStorageJson<StoredAiConfigPayload>(
+        AI_CONFIG_BLOB_PATH
+      );
+      if (found) return found.data;
     } catch {
       return null;
     }
@@ -269,13 +274,17 @@ export async function saveAiConfig(input: {
     updatedAtIso,
   };
 
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    await put(AI_CONFIG_BLOB_PATH, JSON.stringify(payloadToStore, null, 2), {
-      access: "public",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: "application/json; charset=utf-8",
-    });
+  if (isCloudStorageConfigured()) {
+    await putStorageObject(
+      AI_CONFIG_BLOB_PATH,
+      JSON.stringify(payloadToStore, null, 2),
+      {
+        access: "public",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: "application/json; charset=utf-8",
+      }
+    );
   } else if (isLocalDevCmsAllowed()) {
     await mkdir(path.dirname(LOCAL_AI_CONFIG_FILE), { recursive: true });
     await writeFile(
@@ -284,7 +293,7 @@ export async function saveAiConfig(input: {
       "utf8"
     );
   } else {
-    throw new Error("BLOB_READ_WRITE_TOKEN belum terhubung di Vercel.");
+    throw new Error(getUnconfiguredStorageMessage());
   }
 
   const { config } = await getMaskedAiConfig();
@@ -292,11 +301,14 @@ export async function saveAiConfig(input: {
 }
 
 export async function resetAiConfig(): Promise<MaskedAiChatbotConfig> {
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
+  if (isCloudStorageConfigured()) {
     try {
-      const { blobs } = await list({ prefix: AI_CONFIG_BLOB_PATH, limit: 1 });
+      const { blobs } = await listStorageObjects({
+        prefix: AI_CONFIG_BLOB_PATH,
+        limit: 1,
+      });
       const found = blobs.find((b) => b.pathname === AI_CONFIG_BLOB_PATH);
-      if (found?.url) await del(found.url);
+      if (found?.url) await deleteStorageObjects(found.url);
     } catch {
       // ignore if not found
     }
