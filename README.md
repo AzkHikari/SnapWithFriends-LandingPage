@@ -63,8 +63,8 @@
   </a>
   <p>
     <sub>
-      <b>Alur Demo (01 → 08):</b>
-      Hero &amp; Vesper Silk Wave → Rak 5 Frame → Camera Dolly Zoom → Pricelist &amp; WhatsApp → Galeri Hasil Asli → Chatbot Evelyn → QR Guest Gallery (<code>/g/SWF-13276</code>) → Panel Admin (<code>/admin</code>)
+      <b>Alur Demo (01 → 12):</b>
+      Hero &amp; Vesper Silk Wave → Rak Frame → Pricelist &amp; Estimasi WA → Galeri Hasil Asli → Chatbot Evelyn → QR Guest Gallery (<code>/g/SWF-13276</code>) → Dokumen Guideline (<code>/guideline</code>) → <code>/admin</code> Galeri Cloud → Analitik &amp; Data → CMS Frame → CMS Pricelist → Konfigurasi Chatbot AI
     </sub>
   </p>
 </div>
@@ -244,6 +244,8 @@ flowchart LR
 - Health Check Storage Booth: `http://localhost:3000/api/booth/health`
 - Dashboard Admin: `http://localhost:3000/admin` *(butuh `SWF_ADMIN_PASSWORD` di `.env.local`)*
 
+> **Catatan Pengujian Lengkap:** Rincian pengujian endpoint produksi, fungsional Web/Admin, Gen AI (Chatbot Evelyn, klasifikasi intent, ChromaDB RAG, 10 pertanyaan luar konteks), serta verifikasi data Data Science tersedia di [`docs/TESTING.md`](./docs/TESTING.md).
+
 ---
 
 ## Environment Variables
@@ -343,6 +345,7 @@ SnapWithFriends-LandingPage/
 ├── public/images/                             # Logo, frames, strips, raw DSLR & screenshot guideline
 ├── docs/
 │   ├── media/swf-walkthrough.gif              # Walkthrough GIF untuk README
+│   ├── TESTING.md                             # Catatan pengujian lengkap Web, AI & Data Science
 │   ├── GALLERY-INTEGRATION.md                 # Kontrak integrasi Desktop App <-> /g/[kode]
 │   └── ANALYTICS-INTEGRATION.md               # Kontrak sinkronisasi transaksi <-> Analitik
 ├── vercel.json                                # Jadwal Vercel Cron auto-cleanup (03.00 WIB)
