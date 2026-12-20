@@ -59,7 +59,7 @@
 
 <div align="center">
   <a href="https://www.swfriends.my.id">
-    <img src="./docs/media/swf-walkthrough.gif" alt="Snap With Friends Live Web Walkthrough Demo" width="100%" />
+    <img src="./docs/media/swf-walkthrough-v2.gif" alt="Snap With Friends Live Web Walkthrough Demo" width="100%" />
   </a>
   <p>
     <sub>
@@ -344,7 +344,7 @@ SnapWithFriends-LandingPage/
 ├── data-science/                              # Service opsional Python (asisten-cetak & notebook analisis)
 ├── public/images/                             # Logo, frames, strips, raw DSLR & screenshot guideline
 ├── docs/
-│   ├── media/swf-walkthrough.gif              # Walkthrough GIF untuk README
+│   ├── media/swf-walkthrough-v2.gif           # Walkthrough GIF untuk README
 │   ├── TESTING.md                             # Catatan pengujian lengkap Web, AI & Data Science
 │   ├── GALLERY-INTEGRATION.md                 # Kontrak integrasi Desktop App <-> /g/[kode]
 │   └── ANALYTICS-INTEGRATION.md               # Kontrak sinkronisasi transaksi <-> Analitik
