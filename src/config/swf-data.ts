@@ -67,14 +67,15 @@ export interface FaqItem {
 export const SWF_CONTACT: SwfContactConfig = {
   brandName: "Snap With Friends",
   shortName: "SWF",
-  domain: "www.swfriends.my.id",
-  galleryBaseUrl: "https://www.swfriends.my.id/g",
+  domain: "www.snapwithfriends.com",
+  galleryBaseUrl: "https://www.snapwithfriends.com/g",
   whatsappRaw: "6281564983340",
   whatsappDisplay: "+62 815-6498-3340",
   whatsappUrl: "https://wa.me/6281564983340",
   instagramHandle: "@swf.friends",
   instagramUrl: "https://www.instagram.com/swf.friends/",
-  serviceArea: "Jabodetabek & sekitarnya (luar kota tersedia dengan penyesuaian akomodasi)",
+  serviceArea:
+    "Bogor, Jabodetabek & sekitarnya (luar kota tersedia dengan penyesuaian akomodasi)",
 };
 
 export const DEFAULT_HERO_STRIPS: HeroStripItem[] = [

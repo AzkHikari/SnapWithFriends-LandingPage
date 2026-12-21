@@ -22,6 +22,10 @@ const remotePatterns: NonNullable<NextConfig["images"]>["remotePatterns"] = [
   },
   {
     protocol: "https",
+    hostname: "**.snapwithfriends.com",
+  },
+  {
+    protocol: "https",
     hostname: "**.swfriends.my.id",
   },
 ];

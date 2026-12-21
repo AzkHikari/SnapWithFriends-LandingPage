@@ -564,7 +564,7 @@ export default function AnalyticsDashboardPanel({
   const originBase =
     typeof window !== "undefined"
       ? window.location.origin
-      : "https://www.swfriends.my.id";
+      : "https://www.snapwithfriends.com";
 
   return (
     <div className="space-y-6">

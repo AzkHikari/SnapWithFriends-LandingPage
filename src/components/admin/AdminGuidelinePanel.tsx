@@ -73,7 +73,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
     badge: "Foto Sesi Booth & QR",
     icon: Cloud,
     summary:
-      "Kelola seluruh sesi foto tamu yang diunggah otomatis dari aplikasi photobooth ke halaman galeri QR (swfriends.my.id/g/[kode]).",
+      "Kelola seluruh sesi foto tamu yang diunggah otomatis dari aplikasi photobooth ke halaman galeri QR (snapwithfriends.com/g/[kode]).",
     steps: [
       {
         title: "Pantau Ringkasan Storage & Cari Sesi Foto",
@@ -93,7 +93,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
         description:
           "Setiap kartu sesi yang muncul di daftar dilengkapi tombol aksi cepat untuk membantu operasional acara maupun permintaan tamu setelah event selesai.",
         bullets: [
-          "Salin Link — menyalin tautan galeri QR (swfriends.my.id/g/KODE) untuk dikirim lewat WhatsApp.",
+          "Salin Link — menyalin tautan galeri QR (snapwithfriends.com/g/KODE) untuk dikirim lewat WhatsApp.",
           "Cetak 4R — mencetak ulang foto strip ukuran 4R borderless langsung dari browser.",
           "+7 Hari — memperpanjang masa retensi sesi agar tidak ikut terhapus otomatis.",
           "Hapus / Hapus Terpilih — menghapus satu sesi atau beberapa sesi sekaligus untuk mengosongkan storage.",
@@ -542,14 +542,14 @@ const GUIDE_SECTIONS: GuideSection[] = [
     badge: "Aplikasi Booth · Cloud & Lokal",
     icon: HardDrive,
     summary:
-      "Menghubungkan Desktop App ke galeri QR (swfriends.my.id) dan dashboard Analitik & Data dengan antrean offline SQLite, serta mengelola seluruh arsip sesi di Galeri Lokal.",
+      "Menghubungkan Desktop App ke galeri QR (snapwithfriends.com) dan dashboard Analitik & Data dengan antrean offline SQLite, serta mengelola seluruh arsip sesi di Galeri Lokal.",
     steps: [
       {
         title: "Hubungkan Cloud Sync, Mode Sesi & Sinkronisasi Analitik Otomatis",
         description:
           "Di tab Cloud & Galeri, aplikasi otomatis mengunggah foto strip, pose satuan, video Live Photo, dan label mode sesi (Self-Service / Event Reguler / Event Khusus) ke Galeri Cloud. Untuk sesi berbayar, voucher, atau tambah cetak (add-on), nominal transaksi otomatis disinkronkan ke tab Analitik & Data di /admin tanpa mencatat sesi event gratis.",
         bullets: [
-          "Pastikan Domain Galeri QR (https://www.swfriends.my.id), Backend API Base URL (https://www.swfriends.my.id/api/booth), dan API Key sudah terisi dengan benar.",
+          "Pastikan Domain Galeri QR (https://www.snapwithfriends.com), Backend API Base URL (https://www.snapwithfriends.com/api/booth), dan API Key sudah terisi dengan benar.",
           "Jika koneksi internet terputus saat event, antrean foto maupun catatan transaksi disimpan aman di SQLite lokal dan otomatis terkirim saat internet kembali.",
           "Gunakan tombol Sync Sekarang untuk memicu upload manual atau menyinkronkan status sesi yang sudah dihapus di cloud.",
         ],
